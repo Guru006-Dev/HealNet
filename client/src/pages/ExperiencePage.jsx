@@ -109,10 +109,15 @@ function ExperiencePage() {
         }
     }
 
-    const onSubmit = () => {
+    const onSubmit = async () => {
         if (!window.confirm('Ready to share this experience with the community?')) return;
-        dispatch(createExperience({ ...formData, isAnonymous }))
-        setSubmitted(true)
+        try {
+            // Wait for the server: isSuccess can already be true from an earlier feed load.
+            await dispatch(createExperience({ ...formData, isAnonymous })).unwrap()
+            setSubmitted(true)
+        } catch (msg) {
+            alert(`Could not publish your experience:\n${msg}`)
+        }
     }
 
     if (!user) return null

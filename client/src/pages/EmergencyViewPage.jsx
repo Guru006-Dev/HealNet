@@ -101,16 +101,19 @@ const EmergencyViewPage = () => {
                     {/* EMERGENCY CONTACTS */}
                     <div style={{ padding: 20, background: '#f8fafc', borderRadius: 20, border: '1px solid #e2e8f0' }}>
                         <h3 style={{ margin: '0 0 16px', fontSize: '0.8rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <Phone size={16} /> Emergency Contact
+                            <Phone size={16} /> Patient Contact
                         </h3>
+                        {/* The server only stores the patient's own phone; there is no separate emergency contact. */}
                         <div style={{ border: 'none', background: 'white', borderRadius: 12, padding: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
                             <div>
-                                <div style={{ fontSize: '0.9rem', fontWeight: 800 }}>{userData.emergencyContactName || 'Family Member'}</div>
-                                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{userData.emergencyContactPhone || userData.phone || 'Contact not listed'}</div>
+                                <div style={{ fontSize: '0.9rem', fontWeight: 800 }}>{userData.name || 'Patient'}'s phone</div>
+                                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{userData.phone || 'Not listed'}</div>
                             </div>
-                            <a href={`tel:${userData.emergencyContactPhone || userData.phone}`} style={{ width: 44, height: 44, borderRadius: '50%', background: '#dc2626', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxShadow: '0 4px 12px rgba(220,38,38,0.3)' }}>
-                                <Phone size={20} />
-                            </a>
+                            {userData.phone && (
+                                <a href={`tel:${userData.phone}`} aria-label="Call patient" style={{ width: 44, height: 44, borderRadius: '50%', background: '#dc2626', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxShadow: '0 4px 12px rgba(220,38,38,0.3)' }}>
+                                    <Phone size={20} />
+                                </a>
+                            )}
                         </div>
                     </div>
 

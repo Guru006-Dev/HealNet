@@ -51,7 +51,10 @@ export const createExperience = createAsyncThunk('experiences/create', async (ex
         const response = await axios.post(API_URL, experienceData, config)
         return response.data
     } catch (error) {
-        const message = error.response?.data?.message || error.message || error.toString()
+        const fieldErrors = error.response?.data?.errors
+        const message = fieldErrors?.length
+            ? fieldErrors.map(e => `${e.field}: ${e.message}`).join('\n')
+            : error.response?.data?.message || error.message || error.toString()
         return thunkAPI.rejectWithValue(message)
     }
 })
