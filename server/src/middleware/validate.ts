@@ -23,7 +23,8 @@ const stringList = z.array(z.string().trim().min(1).max(200)).max(50);
 const experienceFields = {
     hospital: text(200),
     condition: text(200),
-    symptoms: z.array(z.string().trim().min(1).max(200)).min(1).max(50),
+    // No .min(1): the form lets users post without symptom chips, and the model accepts [].
+    symptoms: z.array(z.string().trim().min(1).max(200)).max(50),
     treatment: text(2000),
     outcome: z.enum(['success', 'improvement', 'ongoing', 'no improvement', 'complication']),
     recoveryTime: text(100),

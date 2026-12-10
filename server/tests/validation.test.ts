@@ -50,6 +50,13 @@ describe('request validation', () => {
         expect(res.status).toBe(400);
     });
 
+    it('accepts an experience with no symptoms (the form allows it)', async () => {
+        const user = await makeUser();
+        const res = await request(app).post('/api/experiences').set(bearer(tokenFor(user.id)))
+            .send({ ...goodExperience, symptoms: [] });
+        expect(res.status).toBe(201);
+    });
+
     it('accepts a valid body', async () => {
         const user = await makeUser();
         const res = await request(app).post('/api/experiences').set(bearer(tokenFor(user.id))).send(goodExperience);
