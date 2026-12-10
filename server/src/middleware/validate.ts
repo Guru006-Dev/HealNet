@@ -18,6 +18,9 @@ export const validate = (schema: z.ZodType) => (req: Request, res: Response, nex
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optText = (max: number) => z.string().trim().max(max).optional();
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+// Values rendered as links/images: only http(s), so no javascript: or data: URLs. '' clears the field.
+const optHttpUrl = (max: number) =>
+    z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Must be an http(s) URL' }).max(max)]).optional();
 const stringList = z.array(z.string().trim().min(1).max(200)).max(50);
 
 const experienceFields = {
@@ -47,7 +50,7 @@ const hospital = z.object({
     city: text(100),
     state: optText(100),
     address: optText(500),
-    website: optText(500)
+    website: optHttpUrl(500)
 });
 
 export const schemas = {
@@ -88,7 +91,7 @@ export const schemas = {
     profile: z.object({
         username: z.string().regex(/^[a-zA-Z0-9_.]{3,30}$/, '3-30 letters, digits, _ or .').optional(),
         bio: optText(500),
-        profilePicture: optText(2048),
+        profilePicture: optHttpUrl(2048),
         location: optText(100),
         contactEmail: z.union([z.email().max(254), z.literal('')]).optional(),
         contactPhone: optText(20),

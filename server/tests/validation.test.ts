@@ -96,3 +96,31 @@ describe('mass assignment', () => {
         expect(res.body.value).toBe('120/80');
     });
 });
+
+describe('URL fields (XSS)', () => {
+    it.each(['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'not a url'])(
+        'rejects profilePicture %s', async (bad) => {
+            const user = await makeUser();
+            const res = await request(app).put('/api/profile').set(bearer(tokenFor(user.id)))
+                .send({ profilePicture: bad });
+            expect(res.status).toBe(400);
+            expect(res.body.errors[0].field).toBe('profilePicture');
+        });
+
+    it('accepts an https profilePicture and an empty one', async () => {
+        const user = await makeUser();
+        for (const ok of ['https://example.com/me.png', '']) {
+            const res = await request(app).put('/api/profile').set(bearer(tokenFor(user.id)))
+                .send({ profilePicture: ok });
+            expect(res.status).toBe(200);
+        }
+    });
+
+    it('rejects a javascript: hospital website', async () => {
+        const admin = await makeUser({ role: 'admin' });
+        const res = await request(app).post('/api/hospitals').set(bearer(tokenFor(admin.id)))
+            .send({ name: 'Test Hospital', city: 'Chennai', website: 'javascript:alert(1)' });
+        expect(res.status).toBe(400);
+        expect(res.body.errors[0].field).toBe('website');
+    });
+});
