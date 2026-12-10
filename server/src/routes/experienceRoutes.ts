@@ -1,4 +1,5 @@
 import express from 'express';
+import { validate, schemas } from '../middleware/validate.js';
 import {
     createExperience, getExperiences, getExperienceById,
     getExperiencesFeed, toggleHelpful, getMyExperiences, getCommunityFeed,
@@ -14,14 +15,14 @@ router.get('/me', protect as any, getMyExperiences as any);
 router.get('/community', getCommunityFeed as any);
 
 router.route('/')
-    .post(protect as any, createExperience as any)
+    .post(protect as any, validate(schemas.experience) as any, createExperience as any)
     .get(getExperiences as any);
 
 router.post('/:id/helpful', protect as any, toggleHelpful as any);
 
 router.route('/:id')
     .get(getExperienceById as any)
-    .put(protect as any, updateExperience as any)
+    .put(protect as any, validate(schemas.experienceUpdate) as any, updateExperience as any)
     .delete(protect as any, deleteExperience as any);
 
 export default router;
