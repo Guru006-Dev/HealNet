@@ -45,7 +45,7 @@ app.use((req, res, next) => {
 });
 
 // ── 2. Security headers ────────────────────────────────────────
-app.use(helmet({ xssFilter: false }));
+app.use(helmet());
 
 // ── 4. Rate Limiting ──────────────────────────────────────────────
 // Behind a proxy (Render/Vercel) the real client IP is in X-Forwarded-For.
