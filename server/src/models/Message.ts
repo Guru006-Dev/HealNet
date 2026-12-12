@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { encryptedFields } from '../config/encryption.js';
 
 export interface IMessage extends Document {
     senderId: mongoose.Types.ObjectId;
@@ -16,6 +17,8 @@ const MessageSchema: Schema = new Schema({
 }, {
     timestamps: true
 });
+
+encryptedFields(MessageSchema, ['content']);
 
 MessageSchema.index({ senderId: 1, receiverId: 1, createdAt: -1 });
 

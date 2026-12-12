@@ -3,10 +3,12 @@ import 'dotenv/config';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { getJwtSecret } from './config/jwt.js';
+import { getDataKey } from './config/encryption.js';
 import seedHospitals from './utils/seeder.js';
 
 // Refuse to start without a real JWT secret (no insecure fallback).
 getJwtSecret();
+getDataKey();
 
 // Global Exception Handlers for better logging
 process.on('uncaughtException', (err) => {
