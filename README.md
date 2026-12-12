@@ -86,9 +86,12 @@ Create a `.env` in the `server` folder:
 ```env
 MONGO_URI=your_mongodb_uri
 JWT_SECRET=your_ultra_secure_secret
+DATA_ENCRYPTION_KEY=base64_32_byte_key   # node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 GEMINI_API_KEY=your_google_ai_key
 PORT=5000
 ```
+
+Health profiles, health logs and private messages are encrypted in the database with `DATA_ENCRYPTION_KEY`. Back this key up: if it is lost or changed, that data can't be read. If you are upgrading a database that already has data, run `npx tsx scripts/encrypt-existing-data.ts` once from `server/`.
 
 ### 4. Run Development
 ```bash

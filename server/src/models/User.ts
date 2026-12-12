@@ -1,4 +1,5 @@
 import mongoose, { Document, Schema } from 'mongoose';
+import { encryptedFields } from '../config/encryption.js';
 
 export interface IUser extends Document {
     name?: string;
@@ -82,5 +83,12 @@ const UserSchema: Schema = new Schema({
     backupCodes: [{ type: String, select: false }],
     createdAt: { type: Date, default: Date.now },
 });
+
+// Medical details are stored encrypted at rest (see config/encryption.ts).
+encryptedFields(UserSchema, [
+    'healthProfile.chronicConditions', 'healthProfile.allergies',
+    'healthProfile.pastSurgeries', 'healthProfile.lifestyleIndicators',
+    'healthLogs.recordType', 'healthLogs.value', 'healthLogs.notes'
+]);
 
 export default mongoose.model<IUser>('User', UserSchema);

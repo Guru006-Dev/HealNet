@@ -154,7 +154,7 @@ export const updateHealthLog = async (req: any, res: Response): Promise<void> =>
             res.status(404).json({ message: 'Log not found' });
             return;
         }
-        user.healthLogs[logIndex] = { ...user.healthLogs[logIndex], ...req.body };
+        (user.healthLogs[logIndex] as any).set(req.body);
         await user.save();
         res.status(200).json(user.healthLogs[logIndex]);
     } catch (error: any) {

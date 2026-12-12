@@ -9,7 +9,8 @@ export default defineConfig({
         testTimeout: 30_000,
         env: {
             NODE_ENV: 'test',
-            JWT_SECRET: 'test-secret-0123456789abcdef'
+            JWT_SECRET: 'test-secret-0123456789abcdef',
+            DATA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY='
         }
     }
 });
