@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import axios from 'axios'
 import AppLayout from '../components/layout/AppLayout'
 import { Search, MapPin, Building2, Activity, ArrowRight, BarChart3, Brain, Sparkles, Loader2 } from 'lucide-react'
+import AIDisclaimer from '../components/AIDisclaimer'
 
 const ComparePage = () => {
     const { user } = useSelector((state) => state.auth)
@@ -320,9 +321,12 @@ const ComparePage = () => {
                                 <span style={{ fontSize: '0.9rem', fontWeight: 600 }}>Consulting clinical data...</span>
                             </div>
                         ) : aiInsight ? (
-                            <p style={{ margin: 0, fontSize: '0.95rem', color: '#1e3a8a', lineHeight: 1.6, fontWeight: 700 }}>
-                                {aiInsight}
-                            </p>
+                            <>
+                                <p style={{ margin: 0, fontSize: '0.95rem', color: '#1e3a8a', lineHeight: 1.6, fontWeight: 700 }}>
+                                    {aiInsight}
+                                </p>
+                                <AIDisclaimer />
+                            </>
                         ) : (
                             <button
                                 onClick={fetchAiInsight}
