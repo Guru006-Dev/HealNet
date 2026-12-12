@@ -209,7 +209,7 @@ function LandingPage() {
                     fontSize: 'clamp(1rem, 2.2vw, 1.35rem)', color: '#94a3b8',
                     maxWidth: 680, lineHeight: 1.7, margin: '0 0 48px 0', fontWeight: 400
                 }}>
-                    HealNet combines <strong style={{ color: '#e2e8f0' }}>Gemini 2.0 AI</strong> with authentic community experiences to deliver real-time, privacy-first clinical intelligence for patients worldwide.
+                    HealNet combines <strong style={{ color: '#e2e8f0' }}>Gemini AI</strong> with authentic community experiences to deliver real-time, privacy-first clinical intelligence for patients worldwide.
                 </p>
 
                 {/* CTAs */}
@@ -293,7 +293,7 @@ function LandingPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
                     {[
-                        { icon: Brain, color: '#818cf8', bg: 'rgba(129,140,248,0.1)', border: 'rgba(129,140,248,0.2)', title: 'AI Clinical Engine', desc: 'Gemini 2.0-powered symptom analysis. Get instant clinical overviews, differential diagnoses, and treatment comparisons.' },
+                        { icon: Brain, color: '#818cf8', bg: 'rgba(129,140,248,0.1)', border: 'rgba(129,140,248,0.2)', title: 'AI Clinical Engine', desc: 'Gemini-powered symptom analysis. Get instant clinical overviews, differential diagnoses, and treatment comparisons.' },
                         { icon: TrendingUp, color: '#38bdf8', bg: 'rgba(56,189,248,0.1)', border: 'rgba(56,189,248,0.2)', title: 'Real-time Analytics', desc: 'Track treatment success rates, hospital trust scores, and community health trends with live epidemiological dashboards.' },
                         { icon: ShieldCheck, color: '#34d399', bg: 'rgba(52,211,153,0.1)', border: 'rgba(52,211,153,0.2)', title: 'Zero-Trust Privacy', desc: 'Total anonymity by default. Your health data is protected in transit and never shared without explicit consent.' },
                         { icon: Users, color: '#f472b6', bg: 'rgba(244,114,182,0.1)', border: 'rgba(244,114,182,0.2)', title: 'Community Intelligence', desc: 'Connect with patients who share similar conditions. Our AI matches you with the most relevant health journeys.' },

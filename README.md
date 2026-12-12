@@ -6,7 +6,7 @@
 
 > **Credit:** This repository is based on [HealNet](https://github.com/VIJAYADITYARV/HealNet) by VIJAYADITYARV and contributors (original history preserved). The live demo above is the original project's deployment. This copy adds security hardening, tests and input validation; see the commit history.
 
-HealNet is a premium, high-fidelity MERN application designed to bridge the gap between complex medical data and patient understanding. By leveraging advanced **Generative AI (Gemini 1.5 Pro)** and a state-of-the-art **Neural Surface UI**, HealNet empowers users to own their health journey with confidence, clarity, and community support.
+HealNet is a premium, high-fidelity MERN application designed to bridge the gap between complex medical data and patient understanding. By leveraging advanced **Generative AI (Google Gemini)** and a state-of-the-art **Neural Surface UI**, HealNet empowers users to own their health journey with confidence, clarity, and community support.
 
 ---
 
@@ -54,7 +54,7 @@ HealNet features a custom **"Sapphire Night"** design language, emphasizing:
 ### **Backend**
 - **Runtime**: Node.js + Express 5 (Latest)
 - **Database**: MongoDB Atlas (Scalable JSON Records)
-- **Intelligence**: Gemini 1.5 Pro AI Engine
+- **Intelligence**: Google Gemini (Flash)
 - **Auth**: JWT (Stateless Secure Sessions)
 - **File Handling**: Multer for high-resolution medical scan uploads
 

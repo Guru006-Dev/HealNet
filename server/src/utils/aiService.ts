@@ -5,7 +5,11 @@ dotenv.config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
-export const getGeminiModel = (modelName: string = "gemini-flash-latest") => {
+// Pinned stable models. Check shutdown dates at https://ai.google.dev/gemini-api/docs/deprecations
+const PRIMARY_MODEL = "gemini-3.8-flash";
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+
+export const getGeminiModel = (modelName: string = PRIMARY_MODEL) => {
     // Permissive safety settings to avoid blocking benign medical trend analysis
     const safetySettings = [
         { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
@@ -21,7 +25,7 @@ export const getGeminiModel = (modelName: string = "gemini-flash-latest") => {
  */
 export const generateAIResponse = async (prompt: string): Promise<string> => {
     try {
-        const model = getGeminiModel("gemini-flash-latest");
+        const model = getGeminiModel(PRIMARY_MODEL);
         const result = await model.generateContent(prompt);
         const responseText = result.response.text();
 
@@ -34,7 +38,7 @@ export const generateAIResponse = async (prompt: string): Promise<string> => {
         console.error("Gemini AI Error:", error.message);
         // Try fallback if latest fails
         try {
-            const fallbackModel = getGeminiModel("gemini-2.0-flash");
+            const fallbackModel = getGeminiModel(FALLBACK_MODEL);
             const fallbackResult = await fallbackModel.generateContent(prompt);
             return fallbackResult.response.text();
         } catch (fallbackError: any) {
@@ -71,7 +75,7 @@ export const parseMedicalReport = async (imageBuffer: Buffer, mimeType: string):
     ];
 
     try {
-        const model = getGeminiModel("gemini-flash-latest");
+        const model = getGeminiModel(PRIMARY_MODEL);
         const result = await model.generateContent([prompt, ...imageParts]);
         const responseText = result.response.text();
         const jsonMatch = responseText.match(/\{[\s\S]*\}/);
@@ -80,7 +84,7 @@ export const parseMedicalReport = async (imageBuffer: Buffer, mimeType: string):
     } catch (error: any) {
         console.error("OCR AI Primary Error:", error.message);
         try {
-            const model = getGeminiModel("gemini-2.0-flash");
+            const model = getGeminiModel(FALLBACK_MODEL);
             const result = await model.generateContent([prompt, ...imageParts]);
             const responseText = result.response.text();
             const jsonMatch = responseText.match(/\{[\s\S]*\}/);
