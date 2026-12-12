@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import axios from 'axios'
 import AppLayout from '../components/layout/AppLayout'
 import { Search, Brain, Activity, Clock, MapPin, Loader2, Building2 } from 'lucide-react'
+import AIDisclaimer from '../components/AIDisclaimer'
 
 const AISymptomCheckPage = () => {
     const { user } = useSelector((state) => state.auth)
@@ -193,6 +194,7 @@ const AISymptomCheckPage = () => {
                     }}>
                         <h2 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0 0 8px 0' }}>Healthcare AI Analysis Report</h2>
                         <p style={{ fontSize: '0.9rem', opacity: 0.9, lineHeight: 1.5 }}>{aiResult.summary}</p>
+                        <AIDisclaimer emergency />
                     </div>
 
                     <div style={{ padding: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>

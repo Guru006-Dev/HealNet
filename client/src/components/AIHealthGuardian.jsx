@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { Brain, Sparkles, Heart, ShieldCheck, ChevronRight, Loader2 } from 'lucide-react'
+import AIDisclaimer from './AIDisclaimer'
 
 const AIHealthGuardian = () => {
     const navigate = useNavigate()
@@ -66,6 +67,7 @@ const AIHealthGuardian = () => {
                         <p className="text-white text-lg font-extrabold leading-relaxed mb-6 italic">
                             "{tip}"
                         </p>
+                        <AIDisclaimer style={{ marginTop: -12, marginBottom: 16 }} />
 
                         <div className="flex items-center gap-6">
                             <div className="flex items-center gap-2 text-blue-200">

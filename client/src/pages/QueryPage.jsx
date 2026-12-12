@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from 'react-redux'
 import { analyzeSymptoms, reset } from '../features/query/querySlice'
 import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
-import { Brain, Activity, AlertTriangle, ArrowRight, CheckCircle, XCircle, Building2 } from 'lucide-react'
+import { Brain, Activity, ArrowRight, CheckCircle, XCircle, Building2 } from 'lucide-react'
+import AIDisclaimer from '../components/AIDisclaimer'
 
 function QueryPage() {
     const [symptoms, setSymptoms] = useState('')
@@ -98,14 +99,7 @@ function QueryPage() {
                         <p style={{ fontSize: '0.88rem', color: '#1e3a8a', lineHeight: 1.7, margin: 0 }}>
                             {results.aiSummary}
                         </p>
-                        <div style={{
-                            marginTop: 12, display: 'flex', alignItems: 'center', gap: 6,
-                            padding: '7px 12px', borderRadius: 8, background: 'rgba(255,255,255,0.6)',
-                            fontSize: '0.73rem', color: '#64748b',
-                        }}>
-                            <AlertTriangle size={12} />
-                            This is AI-generated advice based on similar experiences. Always consult a medical professional.
-                        </div>
+                        <AIDisclaimer emergency />
                     </div>
 
                     {/* Stats row */}
