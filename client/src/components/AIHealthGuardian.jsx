@@ -76,7 +76,7 @@ const AIHealthGuardian = () => {
                             </div>
                             <div className="flex items-center gap-2 text-blue-200">
                                 <Sparkles size={14} className="text-yellow-400" />
-                                <span className="text-[10px] font-black uppercase tracking-wider">Gemini Pro engine</span>
+                                <span className="text-[10px] font-black uppercase tracking-wider">Gemini engine</span>
                             </div>
                         </div>
                     </div>

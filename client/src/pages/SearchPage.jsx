@@ -146,7 +146,7 @@ function SearchPage() {
                     <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-6 rounded-2xl shadow-blue-200 shadow-xl text-white">
                         <Brain className="mb-4 opacity-80" size={32} />
                         <h3 className="font-extrabold text-lg mb-2">Social Health AI</h3>
-                        <p className="text-xs text-blue-100 leading-relaxed font-medium">HealNet uses Gemini Pro to cross-reference your symptoms with global patient outcomes for faster clarity.</p>
+                        <p className="text-xs text-blue-100 leading-relaxed font-medium">HealNet uses Gemini to cross-reference your symptoms with global patient outcomes for faster clarity.</p>
                     </div>
                 </aside>
 
