@@ -67,7 +67,7 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
 
         const matchedConditions = Object.entries(conditionsMap)
             .sort((a, b) => b[1] - a[1])
-            .map(e => ({ condition: e[0], matchCount: e[1], confidence: Math.min(95, Math.round((e[1] / Math.max(1, similarCases.length)) * 100) + 10) }));
+            .map(e => ({ condition: e[0], matchCount: e[1] }));
 
         const hospitalRecommendations = Object.entries(hospitalsMap)
             .sort((a, b) => b[1] - a[1])

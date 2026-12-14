@@ -42,6 +42,15 @@ describe('symptom checker', () => {
         expect(post.mock.calls[0]?.slice(0, 2)).toEqual(['http://ai.test/search', { text: 'bright lights hurt', top_k: 20 }]);
     });
 
+    it('reports only real counts for matched conditions, no confidence score', async () => {
+        const found = [await make('Migraine', ['throbbing']), await make('Migraine', ['nausea']), await make('Tension headache', ['tight band'])];
+        aiFinds(...found.map(e => e.id));
+        const res = await request(app).post('/api/ai/query').set(auth).send({ symptomText: 'my head hurts' }).expect(200);
+        expect(res.body.matchedConditions).toEqual([
+            { condition: 'Migraine', matchCount: 2 }, { condition: 'Tension headache', matchCount: 1 }
+        ]);
+    });
+
     it('skips experiences that were deleted but are still in the index', async () => {
         const gone = await make('Migraine', ['throbbing']);
         const kept = await make('Tension headache', ['tight band']);
