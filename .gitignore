@@ -26,6 +26,9 @@ server/node_modules/
 client/node_modules/
 server/dist/
 client/dist/
+ai_service/data/
+__pycache__/
+.pytest_cache/
 tmp/
 *.log
 compile-errors.txt

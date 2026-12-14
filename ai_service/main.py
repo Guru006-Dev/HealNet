@@ -4,6 +4,7 @@ import uvicorn
 import os
 import shutil
 import tempfile
+import threading
 from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 import faiss
@@ -20,11 +21,27 @@ model = SentenceTransformer('all-MiniLM-L6-v2')
 print("Loading Whisper model...")
 whisper_model = whisper.load_model("base")
 
-# In-memory FAISS Index
+# FAISS index, saved to disk after every change and reloaded on startup
 dimension = 384  # Output dimension of all-MiniLM-L6-v2
 index = faiss.IndexFlatL2(dimension)
-id_map = {}  # Map FAISS ID to MongoDB Experience ID
-next_id = 0
+experience_ids = []  # MongoDB Experience ID at each FAISS position
+index_lock = threading.Lock()  # FastAPI runs sync endpoints in parallel threads
+
+INDEX_FILE = os.getenv("AI_INDEX_FILE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "index.npz")
+
+def save_index():
+    # shortcut: rewrites the whole file on each add, switch to a vector database past ~100k experiences
+    os.makedirs(os.path.dirname(os.path.abspath(INDEX_FILE)), exist_ok=True)
+    tmp_path = INDEX_FILE + ".tmp"
+    with open(tmp_path, "wb") as f:
+        np.savez(f, vectors=index.reconstruct_n(0, index.ntotal), ids=np.array(experience_ids))
+    os.replace(tmp_path, INDEX_FILE)  # atomic, so a crash mid-write keeps the previous file
+
+if os.path.exists(INDEX_FILE):
+    with np.load(INDEX_FILE) as saved:
+        index.add(saved["vectors"])
+        experience_ids = saved["ids"].tolist()
+    print(f"Loaded {index.ntotal} indexed experiences")
 
 class TextInput(BaseModel):
     text: str
@@ -40,15 +57,15 @@ def read_root():
 
 @app.post("/index")
 def add_to_index(input: TextInput):
-    global next_id
     if not input.experience_id:
         raise HTTPException(status_code=400, detail="Experience ID required for indexing")
     
     embedding = model.encode([input.text])
-    index.add(np.array(embedding).astype('float32'))
-    id_map[next_id] = input.experience_id
-    next_id += 1
-    return {"message": "Indexed successfully", "faiss_id": next_id - 1}
+    with index_lock:
+        index.add(np.array(embedding).astype('float32'))
+        experience_ids.append(input.experience_id)
+        save_index()
+        return {"message": "Indexed successfully", "faiss_id": index.ntotal - 1}
 
 @app.post("/search")
 def search_similar(input: SearchInput):
@@ -56,14 +73,15 @@ def search_similar(input: SearchInput):
         return {"results": []}
         
     query_vector = model.encode([input.text])
-    D, I = index.search(np.array(query_vector).astype('float32'), input.top_k)
+    with index_lock:
+        D, I = index.search(np.array(query_vector).astype('float32'), input.top_k)
     
     results = []
     for i in range(len(I[0])):
         idx = I[0][i]
-        if idx != -1 and idx in id_map:
+        if idx != -1:
             results.append({
-                "experience_id": id_map[idx],
+                "experience_id": experience_ids[idx],
                 "score": float(D[0][i])
             })
             

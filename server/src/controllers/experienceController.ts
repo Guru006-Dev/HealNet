@@ -4,6 +4,7 @@ import User from '../models/User.js';
 import HelpfulMark from '../models/HelpfulMark.js';
 import axios from 'axios';
 import { sanitizeExperience, sanitizeExperiences } from '../utils/sanitizer.js';
+import { AI_SERVICE_URL } from '../config/aiServiceUrl.js';
 
 // @desc    Get all experiences (feed) with filters
 // @route   GET /api/experiences/feed
@@ -72,12 +73,13 @@ export const createExperience = async (req: any, res: Response): Promise<void> =
         // Push to AI Service for vector encoding and semantic search indexing
         try {
             const indexText = `Condition: ${condition}. Symptoms: ${symptoms.join(', ')}. Treatment: ${treatment}. Description: ${description || ''}`;
-            await axios.post('http://localhost:8000/index', {
+            await axios.post(`${AI_SERVICE_URL}/index`, {
                 text: indexText,
                 experience_id: experience._id.toString()
-            });
-        } catch (aiError) {
-            console.error('[AI Indexing Error] Could not index experience:', aiError);
+            }, { timeout: 5000 }); // an unreachable host must not hang the user's post
+        } catch (aiError: any) {
+            // Message only: the full axios error contains the patient's text.
+            console.error('[AI Indexing Error] Could not index experience:', aiError.message);
             // Optionally could store a flag on experience saying AI indexing failed
         }
 

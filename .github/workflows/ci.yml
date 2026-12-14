@@ -56,3 +56,18 @@ jobs:
         continue-on-error: true
       - name: Build
         run: npm run build
+
+  ai-service:
+    name: AI service (tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai_service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The tests stub both ML models, so skip their multi-GB packages.
+      - run: grep -v -E '^(sentence-transformers|openai-whisper)$' requirements.txt | pip install -r /dev/stdin pytest httpx
+      - run: python -m pytest -q

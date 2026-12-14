@@ -88,6 +88,7 @@ MONGO_URI=your_mongodb_uri
 JWT_SECRET=your_ultra_secure_secret
 DATA_ENCRYPTION_KEY=base64_32_byte_key   # node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 GEMINI_API_KEY=your_google_ai_key
+AI_SERVICE_URL=http://localhost:8000   # optional, this is the default
 PORT=5000
 ```
 
@@ -102,7 +103,15 @@ npm run dev
 # Terminal 2 (Client)
 cd client
 npm run dev
+
+# Terminal 3 (AI service, optional: voice input and experience indexing)
+# Needs Python 3.10+ and ffmpeg
+cd ai_service
+pip install -r requirements.txt
+python main.py
 ```
+
+The AI service saves its search index to `ai_service/data/index.npz`. Set `AI_INDEX_FILE` to keep it somewhere else, such as a mounted volume.
 
 ---
 
