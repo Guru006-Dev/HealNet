@@ -3,6 +3,7 @@ import Report from '../models/Report.js';
 import Experience from '../models/Experience.js';
 import User from '../models/User.js';
 import AdminAction from '../models/AdminAction.js';
+import { removeFromIndex } from '../utils/experienceIndex.js';
 
 // @desc    Create a new report
 // @route   POST /api/reports
@@ -85,12 +86,15 @@ export const handleAdminAction = async (req: any, res: Response): Promise<void> 
         // 2. Perform the logic
         if (actionType === 'remove' && itemType === 'experience') {
             await Experience.findByIdAndDelete(targetId);
+            await removeFromIndex([targetId]);
             // Optionally update report status related to this experience
             await Report.updateMany({ experienceId: targetId }, { status: 'resolved' });
         } else if (actionType === 'ban' && itemType === 'user') {
             await User.findByIdAndDelete(targetId);
             // Delete their experiences
+            const experienceIds = await Experience.distinct('_id', { userId: targetId });
             await Experience.deleteMany({ userId: targetId });
+            await removeFromIndex(experienceIds);
         } else if (actionType === 'approve' && itemType === 'experience') {
             // Just resolve reports
             await Report.updateMany({ experienceId: targetId }, { status: 'resolved' });
