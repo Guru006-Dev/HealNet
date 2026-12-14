@@ -52,6 +52,9 @@ const AISymptomCheckPage = () => {
         }
     };
 
+    // Each similar experience names exactly one condition, so the counts add up to the total.
+    const similarCount = aiResult?.matchedConditions.reduce((sum, c) => sum + c.matchCount, 0);
+
     const handleSubmit = (e) => {
         if (e) e.preventDefault();
         triggerSearch();
@@ -207,12 +210,12 @@ const AISymptomCheckPage = () => {
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                                     {aiResult.matchedConditions.length > 0 ? aiResult.matchedConditions.map((cond, i) => (
                                         <div key={i} style={{
-                                            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                            display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
                                             padding: '12px 16px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0'
                                         }}>
                                             <span style={{ fontWeight: 700, color: '#334155', fontSize: '0.9rem' }}>{cond.condition}</span>
-                                            <span style={{ fontSize: '0.75rem', background: '#dbeafe', color: '#1d4ed8', padding: '4px 10px', borderRadius: 20, fontWeight: 800 }}>
-                                                {cond.confidence}% confidence
+                                            <span style={{ fontSize: '0.75rem', background: '#dbeafe', color: '#1d4ed8', padding: '4px 10px', borderRadius: 20, fontWeight: 800, whiteSpace: 'nowrap' }}>
+                                                {cond.matchCount} of {similarCount} experiences
                                             </span>
                                         </div>
                                     )) : <p style={{ fontSize: '0.85rem', color: '#64748b' }}>No strong matches found.</p>}
@@ -256,11 +259,13 @@ const AISymptomCheckPage = () => {
                                 </div>
                             </div>
 
-                            <div style={{ background: '#fefce8', border: '1px solid #fef08a', padding: 20, borderRadius: 8 }}>
-                                <h3 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: 800, color: '#854d0e' }}>Estimated Recovery Time</h3>
-                                <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#a16207' }}>{aiResult.recoveryEstimate}</p>
-                                <p style={{ margin: '8px 0 0 0', fontSize: '0.7rem', color: '#ca8a04', fontWeight: 600 }}>*Based on aggregate data from patients with similar symptoms and outcomes.</p>
-                            </div>
+                            {aiResult.recoveryEstimate && (
+                                <div style={{ background: '#fefce8', border: '1px solid #fef08a', padding: 20, borderRadius: 8 }}>
+                                    <h3 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: 800, color: '#854d0e' }}>Estimated Recovery Time</h3>
+                                    <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#a16207' }}>{aiResult.recoveryEstimate}</p>
+                                    <p style={{ margin: '8px 0 0 0', fontSize: '0.7rem', color: '#ca8a04', fontWeight: 600 }}>*Based on aggregate data from patients with similar symptoms and outcomes.</p>
+                                </div>
+                            )}
                         </div>
                     </div>
 
