@@ -4,6 +4,7 @@ import QueryLog from '../models/QueryLog.js';
 import User from '../models/User.js';
 import { sanitizeExperiences } from '../utils/sanitizer.js';
 import { generateAIResponse, parseMedicalReport } from '../utils/aiService.js';
+import { findSimilarIds } from '../utils/experienceIndex.js';
 
 export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<void> => {
     try {
@@ -14,20 +15,24 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
             return;
         }
 
-        // 1. Semantic Search Logic
-        // Since we don't have a real vector DB locally without a heavy setup, 
-        // we'll use a text-based search to find candidates and let Gemini analyze them if needed. 
-        // For now, let's improve the text search.
-        const searchKeywords = symptomText.split(' ').filter((w: string) => w.length > 3);
-        const matchQuery: any = {
-            $or: [
-                { condition: { $regex: symptomText, $options: 'i' } },
-                { description: { $regex: symptomText, $options: 'i' } },
-                { symptoms: { $in: searchKeywords.map((k: string) => new RegExp(k, 'i')) } }
-            ]
-        };
+        // 1. Find similar experiences by meaning, closest first
+        const similarIds = await findSimilarIds(symptomText, 20);
+        const found = await Experience.find({ _id: { $in: similarIds } }).populate('userId', 'name isAnonymous');
+        let rawCases = found.sort((a, b) => similarIds.indexOf(a.id) - similarIds.indexOf(b.id));
 
-        const rawCases = await Experience.find(matchQuery).populate('userId', 'name isAnonymous').limit(20);
+        // Nothing close enough, or the AI service is down: fall back to keywords
+        if (rawCases.length === 0) {
+            const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const fullText = { $regex: escapeRegex(symptomText), $options: 'i' };
+            const searchKeywords = symptomText.split(' ').filter((w: string) => w.length > 3);
+            rawCases = await Experience.find({
+                $or: [
+                    { condition: fullText },
+                    { description: fullText },
+                    { symptoms: { $in: searchKeywords.map((k: string) => new RegExp(escapeRegex(k), 'i')) } }
+                ]
+            }).populate('userId', 'name isAnonymous').limit(20);
+        }
         let similarCases = sanitizeExperiences(rawCases);
 
         // 2. Data Aggregation for AI Context

@@ -2,9 +2,8 @@ import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
 import User from '../models/User.js';
 import HelpfulMark from '../models/HelpfulMark.js';
-import axios from 'axios';
 import { sanitizeExperience, sanitizeExperiences } from '../utils/sanitizer.js';
-import { AI_SERVICE_URL } from '../config/aiServiceUrl.js';
+import { indexExperience, removeFromIndex } from '../utils/experienceIndex.js';
 
 // @desc    Get all experiences (feed) with filters
 // @route   GET /api/experiences/feed
@@ -70,18 +69,7 @@ export const createExperience = async (req: any, res: Response): Promise<void> =
         else if (count >= 3) badge = 'contributor';
         await User.findByIdAndUpdate(req.user.id, { contributorBadge: badge });
 
-        // Push to AI Service for vector encoding and semantic search indexing
-        try {
-            const indexText = `Condition: ${condition}. Symptoms: ${symptoms.join(', ')}. Treatment: ${treatment}. Description: ${description || ''}`;
-            await axios.post(`${AI_SERVICE_URL}/index`, {
-                text: indexText,
-                experience_id: experience._id.toString()
-            }, { timeout: 5000 }); // an unreachable host must not hang the user's post
-        } catch (aiError: any) {
-            // Message only: the full axios error contains the patient's text.
-            console.error('[AI Indexing Error] Could not index experience:', aiError.message);
-            // Optionally could store a flag on experience saying AI indexing failed
-        }
+        await indexExperience(experience);
 
         res.status(201).json(experience);
     } catch (error: any) {
@@ -224,6 +212,7 @@ export const updateExperience = async (req: any, res: Response): Promise<void> =
         }
 
         const updatedExperience = await Experience.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        if (updatedExperience) await indexExperience(updatedExperience);
         res.status(200).json(updatedExperience);
     } catch (error: any) {
         res.status(400).json({ message: error.message });
@@ -248,6 +237,7 @@ export const deleteExperience = async (req: any, res: Response): Promise<void> =
         }
 
         await experience.deleteOne();
+        await removeFromIndex([req.params.id]);
 
         // Remove helpful marks related to this experience
         await HelpfulMark.deleteMany({ experienceId: req.params.id });

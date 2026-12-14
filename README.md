@@ -104,7 +104,7 @@ npm run dev
 cd client
 npm run dev
 
-# Terminal 3 (AI service, optional: voice input and experience indexing)
+# Terminal 3 (AI service, optional: voice input and symptom search by meaning)
 # Needs Python 3.10+ and ffmpeg
 cd ai_service
 pip install -r requirements.txt
@@ -112,6 +112,12 @@ python main.py
 ```
 
 The AI service saves its search index to `ai_service/data/index.npz`. Set `AI_INDEX_FILE` to keep it somewhere else, such as a mounted volume.
+
+The symptom checker uses that index to find experiences with a similar meaning, and falls back to keyword search when the AI service is off. New, edited and deleted experiences update the index on their own. To add the ones already in your database, or after importing data, run this from `server/` with the AI service running:
+
+```bash
+npx tsx scripts/index-experiences.ts
+```
 
 ---
 
