@@ -26,7 +26,7 @@ export const analyzeSymptoms = async (req: Request, res: Response): Promise<void
         }
 
         // 1. Semantic Search / Fallback matching
-        // Since localhost:8000 might not be running, we use a fallback text search
+        // Since the AI service might not be running, we use a fallback text search
         const keywords = symptoms.split(' ').filter((s: string) => s.length > 3);
         const experiences = await Experience.find({
             $or: [

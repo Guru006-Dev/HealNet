@@ -3,11 +3,10 @@ import multer from 'multer';
 import axios from 'axios';
 import FormData from 'form-data';
 import { protect } from '../middleware/authMiddleware.js';
+import { AI_SERVICE_URL } from '../config/aiServiceUrl.js';
 
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
-
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 
 router.post('/transcribe', protect as any, upload.single('audio'), async (req: any, res: any) => {
     try {
