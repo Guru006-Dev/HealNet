@@ -259,11 +259,13 @@ const AISymptomCheckPage = () => {
                                 </div>
                             </div>
 
-                            <div style={{ background: '#fefce8', border: '1px solid #fef08a', padding: 20, borderRadius: 8 }}>
-                                <h3 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: 800, color: '#854d0e' }}>Estimated Recovery Time</h3>
-                                <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#a16207' }}>{aiResult.recoveryEstimate}</p>
-                                <p style={{ margin: '8px 0 0 0', fontSize: '0.7rem', color: '#ca8a04', fontWeight: 600 }}>*Based on aggregate data from patients with similar symptoms and outcomes.</p>
-                            </div>
+                            {aiResult.recoveryEstimate && (
+                                <div style={{ background: '#fefce8', border: '1px solid #fef08a', padding: 20, borderRadius: 8 }}>
+                                    <h3 style={{ margin: '0 0 4px 0', fontSize: '0.85rem', fontWeight: 800, color: '#854d0e' }}>Estimated Recovery Time</h3>
+                                    <p style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: '#a16207' }}>{aiResult.recoveryEstimate}</p>
+                                    <p style={{ margin: '8px 0 0 0', fontSize: '0.7rem', color: '#ca8a04', fontWeight: 600 }}>*Based on aggregate data from patients with similar symptoms and outcomes.</p>
+                                </div>
+                            )}
                         </div>
                     </div>
 

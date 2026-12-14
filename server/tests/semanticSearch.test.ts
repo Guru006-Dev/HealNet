@@ -2,8 +2,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import axios from 'axios';
 import request from 'supertest';
 
-vi.hoisted(() => { process.env.AI_SERVICE_URL = 'http://ai.test'; });
-vi.mock('../src/utils/aiService.js', () => ({ generateAIResponse: async () => 'summary', parseMedicalReport: vi.fn() }));
+const { generateAIResponse } = vi.hoisted(() => {
+    process.env.AI_SERVICE_URL = 'http://ai.test';
+    return { generateAIResponse: vi.fn(async (_prompt: string) => 'summary') };
+});
+vi.mock('../src/utils/aiService.js', () => ({ generateAIResponse, parseMedicalReport: vi.fn() }));
 
 import app from '../src/app.js';
 import Experience from '../src/models/Experience.js';
@@ -49,6 +52,17 @@ describe('symptom checker', () => {
         expect(res.body.matchedConditions).toEqual([
             { condition: 'Migraine', matchCount: 2 }, { condition: 'Tension headache', matchCount: 1 }
         ]);
+    });
+
+    it('gives a recovery time only when experiences report one', async () => {
+        const query = () => request(app).post('/api/ai/query').set(auth).send({ symptomText: 'my head hurts' }).expect(200);
+        aiFinds();
+        expect((await query()).body.recoveryEstimate).toBeNull();
+        expect(generateAIResponse.mock.lastCall?.[0]).not.toMatch(/recovery|null/i);
+
+        aiFinds((await make('Migraine', ['throbbing'])).id);
+        expect((await query()).body.recoveryEstimate).toBe('5 days avg');
+        expect(generateAIResponse.mock.lastCall?.[0]).toContain('recovery: 5 days');
     });
 
     it('skips experiences that were deleted but are still in the index', async () => {

@@ -82,7 +82,7 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
             }))
             .sort((a, b) => b.successRate - a.successRate);
 
-        const recoveryEstimate = recoveryCount > 0 ? Math.round(totalRecoveryDays / recoveryCount) : 14;
+        const recoveryEstimate = recoveryCount > 0 ? `${Math.round(totalRecoveryDays / recoveryCount)} days` : null;
 
         // 3. ACTUAL Gemini AI Synthesis
         const aiPrompt = `
@@ -92,7 +92,7 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
             - We found ${similarCases.length} similar user-shared journeys.
             - Top trends in these journeys: ${matchedConditions.slice(0, 2).map(c => c.condition).join(', ')}
             - Reported successful treatments: ${treatmentInsights.slice(0, 2).map(t => t.treatment).join(', ')}
-            - Average community-reported recovery: ${recoveryEstimate} days.
+            ${recoveryEstimate ? `- Average community-reported recovery: ${recoveryEstimate}.` : ''}
             
             Task: Provide a 2-3 sentence overview of these community trends. 
             Important: Frames this strictly as "what other patients in the community reported" and "trends found in shared experiences". 
@@ -106,7 +106,7 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
             similarExperiences: similarCases.slice(0, 5),
             hospitalRecommendations,
             treatmentInsights,
-            recoveryEstimate: `${recoveryEstimate} days avg`,
+            recoveryEstimate: recoveryEstimate && `${recoveryEstimate} avg`,
             summary: aiSummary
         };
 
