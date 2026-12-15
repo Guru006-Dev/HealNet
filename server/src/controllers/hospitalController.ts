@@ -49,8 +49,21 @@ export const getAllHospitals = async (req: Request, res: Response): Promise<void
             return;
         }
 
-        const hospitals = await Hospital.find().sort({ name: 1 });
-        cache.set(cacheKey, hospitals, 86400); // Cache for 24 hours as this rarely changes
+        const [list, stats] = await Promise.all([
+            Hospital.find().sort({ name: 1 }).lean(),
+            Experience.aggregate([{ $group: {
+                _id: '$hospital',
+                cases: { $sum: 1 },
+                positive: { $sum: { $cond: [{ $in: ['$outcome', ['success', 'improvement']] }, 1, 0] } }
+            } }])
+        ]);
+        const byName = new Map(stats.map(s => [s._id, s]));
+        // score: share of shared experiences with a positive outcome, or null when there are none
+        const hospitals = list.map(h => {
+            const s = byName.get(h.name);
+            return { ...h, cases: s?.cases ?? 0, score: s ? Math.round((s.positive / s.cases) * 100) : null };
+        });
+        cache.set(cacheKey, hospitals, 300); // short: the counts change as experiences are shared
 
         res.status(200).json(hospitals);
     } catch (error: any) {
