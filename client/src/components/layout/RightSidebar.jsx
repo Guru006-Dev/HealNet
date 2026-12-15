@@ -1,64 +1,26 @@
 import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { getAnalytics } from '../../features/analytics/analyticsSlice'
-import { Building2, TrendingUp, Flame, ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { Building2, TrendingUp, Flame } from 'lucide-react'
 import axios from 'axios'
 
 function RightSidebar() {
-    const dispatch = useDispatch()
     const navigate = useNavigate()
-    const { data } = useSelector((s) => s.analytics)
     const [trending, setTrending] = useState([])
     const [treatmentSuccess, setTreatmentSuccess] = useState([])
     const [trustScores, setTrustScores] = useState([])
 
     useEffect(() => {
-        dispatch(getAnalytics())
         // Load trending conditions
         axios.get('/api/analytics/trending-conditions').then(r => setTrending(r.data)).catch(() => { })
         // Load treatment success
         axios.get('/api/analytics/treatment-success?condition=Migraine').then(r => setTreatmentSuccess(r.data)).catch(() => { })
         // Load hospital trust scores
         axios.get('/api/analytics/hospital-trust?limit=4').then(r => setTrustScores(r.data)).catch(() => { })
-    }, [dispatch])
+    }, [])
 
-    const hospitals = trustScores.length > 0
-        ? trustScores.map((h, i) => ({
-            name: h.name || h._id,
-            rate: `${Math.round(h.trustScore || 85)}%`,
-            cases: h.totalCases || 0,
-            trend: i % 2 === 0 ? 'up' : 'down',
-        }))
-        : (data?.hospitalStats?.slice(0, 4).map((h, i) => ({
-            name: h._id || h.name || `Hospital ${i + 1}`,
-            rate: `${Math.round((h.successRate || h.avgSuccess || 85) * 100)}%`,
-            cases: h.total || h.count || 0,
-            trend: i % 2 === 0 ? 'up' : 'down',
-        })) || [
-                { name: 'Apollo Hospitals', rate: '94%', cases: 1240, trend: 'up' },
-                { name: 'AIIMS Delhi', rate: '91%', cases: 980, trend: 'up' },
-                { name: 'Fortis Healthcare', rate: '88%', cases: 760, trend: 'down' },
-                { name: 'Max Super Spec.', rate: '85%', cases: 620, trend: 'up' },
-            ])
-
-    const trendingList = trending.length > 0
-        ? trending.slice(0, 5).map(t => ({ tag: t.condition, count: `${t.count} cases` }))
-        : [
-            { tag: 'Migraine', count: '847 cases' },
-            { tag: 'Chest Pain', count: '612 cases' },
-            { tag: 'Knee Surgery', count: '543 cases' },
-            { tag: 'Skin Allergy', count: '489 cases' },
-            { tag: 'Fertility', count: '298 cases' },
-        ]
-
-    const treatmentList = treatmentSuccess.length > 0
-        ? treatmentSuccess.slice(0, 3).map(t => ({ label: t.treatment, pct: Math.round(t.successRate) }))
-        : [
-            { label: 'Sumatriptan', pct: 82 },
-            { label: 'Propranolol', pct: 74 },
-            { label: 'Topiramate', pct: 67 },
-        ]
+    const hospitals = trustScores.map(h => ({ name: h.name, rate: `${Math.round(h.trustScore)}%`, cases: h.totalCases }))
+    const trendingList = trending.slice(0, 5).map(t => ({ tag: t.condition, count: `${t.count} cases` }))
+    const treatmentList = treatmentSuccess.slice(0, 3).map(t => ({ label: t.treatment, pct: Math.round(t.successRate) }))
 
     return (
         <aside className="hn-right">
@@ -70,6 +32,7 @@ function RightSidebar() {
                     <Building2 size={13} />
                     Hospital Trust Scores
                 </div>
+                {hospitals.length === 0 && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>No data yet.</div>}
                 {hospitals.map((h, i) => (
                     <div key={i} className="hn-hospital-row">
                         <div className="hn-hospital-rank">#{i + 1}</div>
@@ -77,13 +40,7 @@ function RightSidebar() {
                             <div className="hn-hospital-name">{h.name}</div>
                             <div className="hn-hospital-sub">{h.cases.toLocaleString()} cases analyzed</div>
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-                            <span className="hn-hospital-score">{h.rate}</span>
-                            {h.trend === 'up'
-                                ? <ArrowUpRight size={11} color="#059669" />
-                                : <ArrowDownRight size={11} color="#dc2626" />
-                            }
-                        </div>
+                        <span className="hn-hospital-score">{h.rate}</span>
                     </div>
                 ))}
                 <button
@@ -107,6 +64,7 @@ function RightSidebar() {
                     <Flame size={13} />
                     Trending Today
                 </div>
+                {trendingList.length === 0 && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>No data yet.</div>}
                 {trendingList.map((t, i) => (
                     <div
                         key={i}
@@ -130,6 +88,7 @@ function RightSidebar() {
                 <div style={{ fontSize: '0.75rem', color: '#475569', marginBottom: 10 }}>
                     Most successful for <strong>Migraine</strong>:
                 </div>
+                {treatmentList.length === 0 && <div style={{ fontSize: '0.75rem', color: '#64748b' }}>No data yet.</div>}
                 {treatmentList.map((t, i) => (
                     <div key={i} style={{ marginBottom: 8 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 3 }}>

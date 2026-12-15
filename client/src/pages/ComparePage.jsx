@@ -104,7 +104,7 @@ const ComparePage = () => {
                 border: '1px solid #e2e8f0', marginBottom: 20
             }}>
                 <p style={{ fontSize: '0.85rem', color: '#64748b', marginBottom: 20 }}>
-                    Decision intelligence engine powered by thousands of patient outcomes.
+                    Compare hospitals or treatments using outcomes patients have shared.
                 </p>
 
                 <form onSubmit={handleCompare}>
@@ -290,7 +290,7 @@ const ComparePage = () => {
                                     {/* Recovery Time */}
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', padding: '12px 0', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
                                         <span style={{ color: '#475569', fontWeight: 600 }}>Avg. Recovery Time</span>
-                                        <span style={{ color: '#3b82f6', fontWeight: 800 }}>{res.avgRecoveryDays || 'N/A'} days</span>
+                                        <span style={{ color: '#3b82f6', fontWeight: 800 }}>{res.avgRecoveryDays !== null ? `${res.avgRecoveryDays} days` : 'N/A'}</span>
                                     </div>
 
                                     {/* Costs */}

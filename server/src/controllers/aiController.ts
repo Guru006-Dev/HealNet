@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { sanitizeExperiences } from '../utils/sanitizer.js';
 import { generateAIResponse, parseMedicalReport } from '../utils/aiService.js';
 import { findSimilarIds } from '../utils/experienceIndex.js';
+import { recoveryDays } from '../utils/recoveryDays.js';
 
 export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<void> => {
     try {
@@ -55,9 +56,9 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
                 successMap[treatmentName].success += 1;
             }
 
-            const daysMatch = c.recoveryTime && typeof c.recoveryTime === 'string' ? c.recoveryTime.match(/(\d+)/) : null;
-            if (daysMatch && daysMatch[1]) {
-                totalRecoveryDays += parseInt(daysMatch[1], 10);
+            const days = recoveryDays(c.recoveryTime);
+            if (days !== null) {
+                totalRecoveryDays += days;
                 recoveryCount += 1;
             }
 
@@ -280,23 +281,25 @@ export const analyzeChatContext = async (req: any, res: Response): Promise<void>
  */
 export const getAICommunityTrends = async (req: Request, res: Response): Promise<void> => {
     try {
-        const aiPrompt = `
-            Task: Provide 2 short, impactful medical trends or wellness alerts based on general health data.
-            Trend 1: Focus on a treatment seeing high community success currently.
-            Trend 2: A seasonal or lifestyle health alert.
-            Constraints: Each trend must be under 10 words. Mark them as Trend: [text] and Alert: [text].
-            Tone: Professional, data-driven.
-        `;
+        // Built from shared experiences only: an AI model asked for "trends" invents them.
+        const [topTreatment] = await Experience.aggregate([
+            { $group: { _id: '$treatment', total: { $sum: 1 }, helped: { $sum: { $cond: [{ $in: ['$outcome', ['success', 'improvement']] }, 1, 0] } } } },
+            { $match: { total: { $gte: 5 } } },
+            { $addFields: { rate: { $divide: ['$helped', '$total'] } } },
+            { $sort: { rate: -1, total: -1 } },
+            { $limit: 1 }
+        ]);
+        const [topCondition] = await Experience.aggregate([
+            { $match: { createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } },
+            { $group: { _id: '$condition', count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 1 }
+        ]);
 
-        const response = await generateAIResponse(aiPrompt);
-        const trends = response.split('\n').filter(l => l.includes(':')).map(l => l.trim());
-
-        res.status(200).json({
-            trends: trends.length > 0 ? trends : [
-                "Trend: Physiotherapy success rate up 12% in the community.",
-                "Alert: Pollen counts rising, check allergy protocols."
-            ]
-        });
+        const trends = [];
+        if (topTreatment) trends.push(`Trend: ${topTreatment._id} helped ${topTreatment.helped} of ${topTreatment.total} people who shared it.`);
+        if (topCondition) trends.push(`Most shared: ${topCondition._id}, ${topCondition.count} experiences in the last 30 days.`);
+        res.status(200).json({ trends });
     } catch (error: any) {
         res.status(500).json({ message: error.message });
     }
