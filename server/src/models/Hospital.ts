@@ -2,8 +2,8 @@ import mongoose, { Document, Schema } from 'mongoose';
 
 export interface IHospital extends Document {
     name: string;
-    city: string;
-    state: string;
+    city?: string;
+    state?: string;
     address?: string;
     rating?: number;
     website?: string;
@@ -12,8 +12,9 @@ export interface IHospital extends Document {
 
 const HospitalSchema: Schema = new Schema({
     name: { type: String, required: true, unique: true },
-    city: { type: String, required: true },
-    state: { type: String, required: true },
+    // Optional: hospitals are also listed automatically from shared experiences
+    city: { type: String },
+    state: { type: String },
     address: { type: String },
     rating: { type: Number, default: 0 },
     website: { type: String },

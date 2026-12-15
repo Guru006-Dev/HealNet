@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 
 import Experience from './src/models/Experience.js';
 import User from './src/models/User.js';
+import { syncHospitalNames } from './src/utils/hospitalNames.js';
 
 dotenv.config();
 
@@ -63,6 +64,7 @@ async function importData() {
 
         await Experience.insertMany(formattedExperiences);
         console.log(`Successfully imported ${formattedExperiences.length} records!`);
+        await syncHospitalNames(); // list every hospital the sample data mentions
 
     } catch (error) {
         console.error('Error importing data:', error);

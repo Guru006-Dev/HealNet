@@ -79,6 +79,12 @@ To add experiences that were in the database before the AI service ran to its se
 docker compose exec server npx tsx scripts/index-experiences.ts
 ```
 
+Hospitals are listed automatically from shared experiences, and names that differ only in case or spacing are filed together. On a database with experiences saved before this, run once:
+
+```bash
+docker compose exec server npx tsx scripts/sync-hospital-names.ts
+```
+
 ### Or run each part yourself
 
 ### 1. Prerequisites
