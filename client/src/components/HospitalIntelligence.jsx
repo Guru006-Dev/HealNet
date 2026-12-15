@@ -70,7 +70,7 @@ const HospitalIntelligence = ({ hospitalId }) => {
                     </div>
                     <div style={{ fontSize: '3rem', fontWeight: 900, marginBottom: 4 }}>{insights.successRate}%</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: '#94a3b8', fontWeight: 500 }}>
-                        Based on {insights.totalExperiences} verified patient journeys.
+                        Based on {insights.totalExperiences} shared patient experiences.
                     </p>
                 </div>
 
@@ -131,7 +131,7 @@ const HospitalIntelligence = ({ hospitalId }) => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
                     <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 900, color: '#0f172a' }}>Public Reputation Board</h2>
                     <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#2563eb', background: '#eff6ff', padding: '6px 12px', borderRadius: 10 }}>
-                        Real-time verified feedback
+                        Recent shared experiences
                     </span>
                 </div>
 
