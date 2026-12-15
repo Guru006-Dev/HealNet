@@ -62,6 +62,25 @@ HealNet features a custom **"Sapphire Night"** design language, emphasizing:
 
 ## 🚀 Quick Start (Local Setup)
 
+### Run everything with Docker
+
+Needs [Docker](https://docs.docker.com/get-docker/). From the repository folder:
+
+```bash
+cp .env.example .env     # then fill in JWT_SECRET and DATA_ENCRYPTION_KEY (and GEMINI_API_KEY if you have one)
+docker compose up --build
+```
+
+Open http://localhost:8080. This starts MongoDB, the server, the AI service and the website. The first start takes several minutes: the AI service downloads about 3 GB of packages and models. Data is kept in Docker volumes between restarts.
+
+To add experiences that were in the database before the AI service ran to its search index:
+
+```bash
+docker compose exec server npx tsx scripts/index-experiences.ts
+```
+
+### Or run each part yourself
+
 ### 1. Prerequisites
 - Node.js (v18+)
 - MongoDB connection string
