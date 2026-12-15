@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
+import { textMatch } from '../utils/textMatch.js';
 
 // @desc    Get analytics data
 // @route   GET /api/analytics
@@ -103,7 +104,7 @@ export const getTreatmentSuccess = async (req: Request, res: Response): Promise<
         const condition = req.query.condition as string || 'Migraine';
 
         const results = await Experience.aggregate([
-            { $match: { condition: { $regex: condition, $options: 'i' } } },
+            { $match: { condition: textMatch(condition) } },
             {
                 $group: {
                     _id: '$treatment',

@@ -57,6 +57,9 @@ export const updateUserProfile = createAsyncThunk('profile/update', async (profi
 const initialState = {
     profile: null,
     publicProfile: null, // { user, experiences }
+    // The profile page's own status, so other profile requests can't show it as "not found"
+    publicProfileStatus: 'idle', // idle | loading | loaded | failed
+    publicProfileError: '',
     isLoading: false,
     isError: false,
     message: '',
@@ -92,15 +95,18 @@ export const profileSlice = createSlice({
                 }
             })
             // Public Profile
-            .addCase(getPublicProfile.pending, (state) => { state.isLoading = true })
+            .addCase(getPublicProfile.pending, (state) => {
+                state.publicProfile = null
+                state.publicProfileStatus = 'loading'
+                state.publicProfileError = ''
+            })
             .addCase(getPublicProfile.fulfilled, (state, action) => {
-                state.isLoading = false
                 state.publicProfile = action.payload
+                state.publicProfileStatus = 'loaded'
             })
             .addCase(getPublicProfile.rejected, (state, action) => {
-                state.isLoading = false
-                state.isError = true
-                state.message = action.payload
+                state.publicProfileStatus = 'failed'
+                state.publicProfileError = action.payload
             })
             // Update Profile
             .addCase(updateUserProfile.pending, (state) => { state.isLoading = true })

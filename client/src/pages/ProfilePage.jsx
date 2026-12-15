@@ -16,7 +16,7 @@ function ProfilePage() {
     const { username } = useParams();
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    const { publicProfile, isLoading, isError, message: profileError } = useSelector((state) => state.profile);
+    const { publicProfile, publicProfileStatus, publicProfileError: profileError } = useSelector((state) => state.profile);
     const { user: currentUser } = useSelector((state) => state.auth);
 
     const [showQRModal, setShowQRModal] = useState(false);
@@ -60,7 +60,7 @@ function ProfilePage() {
         }
     }, [dispatch, username]);
 
-    if (isLoading) {
+    if (publicProfileStatus !== 'failed' && !publicProfile) {
         return (
             <AppLayout>
                 <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
@@ -71,7 +71,7 @@ function ProfilePage() {
         );
     }
 
-    if (isError || !publicProfile) {
+    if (publicProfileStatus === 'failed') {
         return (
             <AppLayout>
                 <div style={{ padding: '80px 20px', textAlign: 'center' }}>

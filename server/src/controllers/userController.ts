@@ -3,6 +3,7 @@ import { randomBytes } from 'crypto';
 import User from '../models/User.js';
 import Experience from '../models/Experience.js';
 import HelpfulMark from '../models/HelpfulMark.js';
+import { textMatch } from '../utils/textMatch.js';
 
 // @desc    Get current user profile with stats
 // @route   GET /api/users/profile
@@ -282,8 +283,8 @@ export const searchUsers = async (req: any, res: Response): Promise<void> => {
                 { isAnonymous: false }, // Only show non-anonymous users
                 {
                     $or: [
-                        { name: { $regex: query, $options: 'i' } },
-                        { username: { $regex: query, $options: 'i' } }
+                        { name: textMatch(query) },
+                        { username: textMatch(query) }
                     ]
                 }
             ]

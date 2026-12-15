@@ -4,6 +4,7 @@ import Experience from '../models/Experience.js';
 import SymptomQuery from '../models/SymptomQuery.js';
 import cache from '../utils/cache.js';
 import { sanitizeExperiences } from '../utils/sanitizer.js';
+import { escapeRegex, textMatch } from '../utils/textMatch.js';
 
 // @desc    Analyze symptoms and find similar cases
 // @route   POST /api/query
@@ -30,9 +31,9 @@ export const analyzeSymptoms = async (req: Request, res: Response): Promise<void
         const keywords = symptoms.split(' ').filter((s: string) => s.length > 3);
         const experiences = await Experience.find({
             $or: [
-                { condition: { $regex: symptoms, $options: 'i' } },
-                { description: { $regex: symptoms, $options: 'i' } },
-                { symptoms: { $in: keywords.map((k: string) => new RegExp(k, 'i')) } }
+                { condition: textMatch(symptoms) },
+                { description: textMatch(symptoms) },
+                { symptoms: { $in: keywords.map((k: string) => new RegExp(escapeRegex(k), 'i')) } }
             ]
         }).populate('userId', 'name isAnonymous').limit(10);
 
