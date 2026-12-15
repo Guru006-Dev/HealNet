@@ -20,7 +20,7 @@ function RightSidebar() {
 
     const hospitals = trustScores.map(h => ({ name: h.name, rate: `${Math.round(h.trustScore)}%`, cases: h.totalCases }))
     const trendingList = trending.slice(0, 5).map(t => ({ tag: t.condition, count: `${t.count} cases` }))
-    const treatmentList = treatmentSuccess.slice(0, 3).map(t => ({ label: t.treatment, pct: Math.round(t.successRate) }))
+    const treatmentList = treatmentSuccess.slice(0, 3).map(t => ({ label: t.treatment, pct: Math.round(t.successRate), cases: t.sampleSize }))
 
     return (
         <aside className="hn-right">
@@ -93,7 +93,7 @@ function RightSidebar() {
                     <div key={i} style={{ marginBottom: 8 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 3 }}>
                             <span style={{ fontWeight: 600, color: '#0f172a' }}>{t.label}</span>
-                            <span style={{ color: '#059669', fontWeight: 700 }}>{t.pct}%</span>
+                            <span style={{ color: '#059669', fontWeight: 700, whiteSpace: 'nowrap' }}>{t.pct}% <span style={{ color: '#64748b', fontWeight: 500 }}>of {t.cases}</span></span>
                         </div>
                         <div style={{ height: 5, background: '#e2e8f0', borderRadius: 999, overflow: 'hidden' }}>
                             <div style={{ height: '100%', width: `${t.pct}%`, background: 'linear-gradient(90deg,#059669,#34d399)', borderRadius: 999, transition: 'width 0.8s' }} />
