@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Hospital from '../models/Hospital.js';
 import Experience from '../models/Experience.js';
 import cache from '../utils/cache.js';
+import { escapeRegex, textMatch } from '../utils/textMatch.js';
 
 // @desc    Search hospitals by name or city
 // @route   GET /api/hospitals
@@ -24,8 +25,8 @@ export const searchHospitals = async (req: Request, res: Response): Promise<void
 
         const hospitals = await Hospital.find({
             $or: [
-                { name: { $regex: query as string, $options: 'i' } },
-                { city: { $regex: query as string, $options: 'i' } }
+                { name: textMatch(query) },
+                { city: textMatch(query) }
             ]
         } as any).limit(10); // Limit results for autocomplete
 
@@ -157,7 +158,7 @@ export const getHospitalInsights = async (req: Request, res: Response): Promise<
                 '6': 'Manipal Hospital'
             };
             const targetName = mockNames[id] || id;
-            hospital = await Hospital.findOne({ name: new RegExp(`^${targetName}$`, 'i') });
+            hospital = await Hospital.findOne({ name: new RegExp(`^${escapeRegex(targetName)}$`, 'i') });
         }
 
         if (!hospital) {

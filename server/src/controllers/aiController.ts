@@ -6,6 +6,7 @@ import { sanitizeExperiences } from '../utils/sanitizer.js';
 import { generateAIResponse, parseMedicalReport } from '../utils/aiService.js';
 import { findSimilarIds } from '../utils/experienceIndex.js';
 import { recoveryDays } from '../utils/recoveryDays.js';
+import { escapeRegex, textMatch } from '../utils/textMatch.js';
 
 export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<void> => {
     try {
@@ -23,8 +24,7 @@ export const analyzeSymptomsWithAI = async (req: any, res: Response): Promise<vo
 
         // Nothing close enough, or the AI service is down: fall back to keywords
         if (rawCases.length === 0) {
-            const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const fullText = { $regex: escapeRegex(symptomText), $options: 'i' };
+            const fullText = textMatch(symptomText);
             const searchKeywords = symptomText.split(' ').filter((w: string) => w.length > 3);
             rawCases = await Experience.find({
                 $or: [
@@ -168,8 +168,8 @@ export const getAIRecommendations = async (req: any, res: Response): Promise<voi
 
         const rawRecs = await Experience.find({
             $or: [
-                { condition: { $in: searchTerms.map(c => new RegExp(c, 'i')) } },
-                { description: { $regex: searchTerms[0] || '', $options: 'i' } }
+                { condition: { $in: searchTerms.map(c => new RegExp(escapeRegex(c), 'i')) } },
+                { description: textMatch(searchTerms[0] || '') }
             ]
         }).populate('userId', 'name isAnonymous').limit(5);
 

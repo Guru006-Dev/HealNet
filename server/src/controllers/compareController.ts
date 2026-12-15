@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
 import { recoveryDays } from '../utils/recoveryDays.js';
+import { textMatch } from '../utils/textMatch.js';
 
 export const compareEntities = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -12,8 +13,8 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
         }
 
         const matchStage: any = {};
-        if (condition) matchStage.condition = { $regex: new RegExp(condition, 'i') };
-        if (location) matchStage.city = { $regex: new RegExp(location, 'i') };
+        if (condition) matchStage.condition = textMatch(condition);
+        if (location) matchStage.city = textMatch(location);
 
         let groupEntityField = '';
         if (comparisonType === 'hospital') {

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
 import { generateAIResponse } from '../utils/aiService.js';
+import { textMatch } from '../utils/textMatch.js';
 
 // @desc    Search experiences
 // @route   GET /api/search
@@ -12,26 +13,26 @@ export const searchExperiences = async (req: Request, res: Response): Promise<vo
         let query: any = {};
 
         // Advanced Search Filters
-        if (city) query.city = { $regex: city, $options: 'i' };
-        if (treatment) query.treatment = { $regex: treatment, $options: 'i' };
+        if (city) query.city = textMatch(city);
+        if (treatment) query.treatment = textMatch(treatment);
         if (minHelpful) query.helpfulCount = { $gte: parseInt(minHelpful as string) };
         if (costRange) query.costRange = costRange;
 
         // Text Search
         if (q) {
             query.$or = [
-                { condition: { $regex: q as string, $options: 'i' } },
-                { description: { $regex: q as string, $options: 'i' } },
-                { treatment: { $regex: q as string, $options: 'i' } }
+                { condition: textMatch(q) },
+                { description: textMatch(q) },
+                { treatment: textMatch(q) }
             ];
         }
 
         // Filters
         if (condition) {
-            query.condition = { $regex: condition, $options: 'i' };
+            query.condition = textMatch(condition);
         }
         if (hospital) {
-            query.hospital = { $regex: hospital, $options: 'i' };
+            query.hospital = textMatch(hospital);
         }
         if (outcome) {
             query.outcome = outcome;

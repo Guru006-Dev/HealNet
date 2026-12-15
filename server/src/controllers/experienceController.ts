@@ -5,6 +5,7 @@ import HelpfulMark from '../models/HelpfulMark.js';
 import { sanitizeExperience, sanitizeExperiences } from '../utils/sanitizer.js';
 import { indexExperience, removeFromIndex } from '../utils/experienceIndex.js';
 import { resolveHospitalName } from '../utils/hospitalNames.js';
+import { textMatch } from '../utils/textMatch.js';
 
 // @desc    Get all experiences (feed) with filters
 // @route   GET /api/experiences/feed
@@ -16,10 +17,10 @@ export const getExperiencesFeed = async (req: Request, res: Response): Promise<v
         const skip = (page - 1) * limit;
 
         const filter: any = {};
-        if (req.query.condition) filter.condition = { $regex: req.query.condition as string, $options: 'i' };
-        if (req.query.hospital) filter.hospital = { $regex: req.query.hospital as string, $options: 'i' };
+        if (req.query.condition) filter.condition = textMatch(req.query.condition);
+        if (req.query.hospital) filter.hospital = textMatch(req.query.hospital);
         if (req.query.outcome) filter.outcome = req.query.outcome;
-        if (req.query.city) filter.city = { $regex: req.query.city as string, $options: 'i' };
+        if (req.query.city) filter.city = textMatch(req.query.city);
 
         const total = await Experience.countDocuments(filter);
         const experiences = await Experience.find(filter)
