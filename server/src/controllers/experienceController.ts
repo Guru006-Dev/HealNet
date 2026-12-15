@@ -4,6 +4,7 @@ import User from '../models/User.js';
 import HelpfulMark from '../models/HelpfulMark.js';
 import { sanitizeExperience, sanitizeExperiences } from '../utils/sanitizer.js';
 import { indexExperience, removeFromIndex } from '../utils/experienceIndex.js';
+import { resolveHospitalName } from '../utils/hospitalNames.js';
 
 // @desc    Get all experiences (feed) with filters
 // @route   GET /api/experiences/feed
@@ -49,7 +50,7 @@ export const createExperience = async (req: any, res: Response): Promise<void> =
 
         const experience = await Experience.create({
             userId: req.user.id,
-            hospital,
+            hospital: await resolveHospitalName(hospital, city),
             condition,
             symptoms,
             treatment,
@@ -211,6 +212,7 @@ export const updateExperience = async (req: any, res: Response): Promise<void> =
             return;
         }
 
+        if (req.body.hospital) req.body.hospital = await resolveHospitalName(req.body.hospital, req.body.city ?? experience.city);
         const updatedExperience = await Experience.findByIdAndUpdate(req.params.id, req.body, { new: true });
         if (updatedExperience) await indexExperience(updatedExperience);
         res.status(200).json(updatedExperience);
