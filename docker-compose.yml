@@ -1,0 +1,50 @@
+# Runs the whole app: docker compose up --build, then open http://localhost:8080
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 20
+
+  ai:
+    build: ./ai_service
+    environment:
+      AI_INDEX_FILE: /data/index.npz
+    volumes:
+      - ai-data:/data
+      - ai-models:/root/.cache   # downloaded language and speech models
+
+  server:
+    build: ./server
+    environment:
+      MONGO_URI: mongodb://mongo:27017/healnet
+      AI_SERVICE_URL: http://ai:8000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env - see .env.example}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?Set DATA_ENCRYPTION_KEY in .env - see .env.example}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      NODE_ENV: production
+    depends_on:
+      mongo:
+        condition: service_healthy
+      ai:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/healthz').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      retries: 20
+
+  client:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  ai-data:
+  ai-models:
