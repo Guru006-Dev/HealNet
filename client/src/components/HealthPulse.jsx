@@ -2,25 +2,9 @@ import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import {
-    Activity, Brain, ShieldCheck, TrendingUp, Heart, Zap,
-    MessageSquare, BookOpen, AlertTriangle, ChevronRight
+    Activity, Brain, TrendingUp, Zap,
+    MessageSquare, BookOpen, ChevronRight
 } from 'lucide-react'
-
-/* Animated number counter */
-function Counter({ end, duration = 1800 }) {
-    const [val, setVal] = useState(0)
-    useEffect(() => {
-        let start = 0
-        const step = end / (duration / 16)
-        const t = setInterval(() => {
-            start += step
-            if (start >= end) { setVal(end); clearInterval(t) }
-            else setVal(Math.floor(start))
-        }, 16)
-        return () => clearInterval(t)
-    }, [end, duration])
-    return <>{val.toLocaleString()}</>
-}
 
 export default function HealthPulse() {
     const navigate = useNavigate()
@@ -69,33 +53,10 @@ export default function HealthPulse() {
                         {greeting}, {firstName} 👋
                     </h2>
                     <p style={{ color: '#64748b', fontSize: '0.85rem', margin: 0 }}>
-                        Your health intelligence dashboard is active. <span style={{ color: '#38bdf8' }}><Counter end={1247} /> patients</span> online now.
+                        Your health intelligence dashboard is active.
                     </p>
                 </div>
 
-                {/* Mini stats row */}
-                <div style={{
-                    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12,
-                    marginTop: 20, position: 'relative', zIndex: 1
-                }}>
-                    {[
-                        { icon: Heart, label: 'Your Health Score', value: '92%', color: '#34d399' },
-                        { icon: ShieldCheck, label: 'Privacy Level', value: 'Max', color: '#38bdf8' },
-                        { icon: AlertTriangle, label: 'Risk Alerts', value: '0', color: '#fbbf24' },
-                    ].map((s, i) => (
-                        <div key={i} style={{
-                            background: 'rgba(255,255,255,0.04)', borderRadius: 12,
-                            padding: '12px 14px', border: '1px solid rgba(255,255,255,0.06)',
-                            display: 'flex', alignItems: 'center', gap: 10
-                        }}>
-                            <s.icon size={18} color={s.color} />
-                            <div>
-                                <div style={{ color: 'white', fontSize: '1rem', fontWeight: 800 }}>{s.value}</div>
-                                <div style={{ color: '#64748b', fontSize: '0.65rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{s.label}</div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
             </div>
 
             {/* Quick Actions Grid */}

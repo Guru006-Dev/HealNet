@@ -13,10 +13,7 @@ const AIIntelligenceLab = () => {
     const { user } = useSelector((state) => state.auth)
     const [isHovered, setIsHovered] = useState(null)
     const [isScanning, setIsScanning] = useState(false)
-    const [liveTrends, setLiveTrends] = useState([
-        "Trend: Physiotherapy success rate up 12% in the community.",
-        "Alert: Seasonal allergies rising, check wellness protocols."
-    ])
+    const [liveTrends, setLiveTrends] = useState([])
 
     useEffect(() => {
         const fetchTrends = async () => {
@@ -26,7 +23,7 @@ const AIIntelligenceLab = () => {
                 })
                 if (res.data.trends) setLiveTrends(res.data.trends)
             } catch (err) {
-                console.log("Trend fetch failed, using fallbacks")
+                console.log("Trend fetch failed")
             }
         }
         if (user?.token) fetchTrends()
@@ -136,10 +133,9 @@ const AIIntelligenceLab = () => {
                         <div style={{ ...toolIconStyle, background: 'rgba(52,211,153,0.1)' }}>
                             <Compass size={22} color="#34d399" />
                         </div>
-                        <div style={trendBadgeStyle}>+12.4% Match</div>
                     </div>
                     <h4 style={cardTitleStyle}>Outcome Radar</h4>
-                    <p style={cardDescStyle}>See treatment success probabilities based on 10,000+ similar patient journeys.</p>
+                    <p style={cardDescStyle}>See treatment success probabilities based on patient journeys shared in the community.</p>
                     <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 6, color: '#94a3b8', fontSize: '0.7rem', fontWeight: 600 }}>
                         <Activity size={12} /> Live community feed active
                     </div>
@@ -147,16 +143,16 @@ const AIIntelligenceLab = () => {
             </div>
 
             {/* Bottom Insight Feed */}
-            <div style={footerStyle}>
+            {liveTrends.length > 0 && <div style={footerStyle}>
                 <div style={{ display: 'flex', gap: 12, overflowX: 'auto', padding: '10px 0' }}>
                     {liveTrends.map((trend, idx) => (
                         <div key={idx} style={tickerItemStyle}>
-                            {trend.startsWith('Alert') ? <AlertCircle size={14} color="#fbbf24" /> : <CheckCircle2 size={14} color="#34d399" />}
+                            {trend.startsWith('Most shared') ? <AlertCircle size={14} color="#fbbf24" /> : <CheckCircle2 size={14} color="#34d399" />}
                             <span>{trend}</span>
                         </div>
                     ))}
                 </div>
-            </div>
+            </div>}
         </div>
     )
 }
@@ -273,15 +269,6 @@ const cardDescStyle = {
     color: 'rgba(255,255,255,0.7)',
     lineHeight: 1.5,
     maxWidth: '90%'
-}
-
-const trendBadgeStyle = {
-    background: 'rgba(52,211,153,0.15)',
-    color: '#6ee7b7',
-    padding: '4px 8px',
-    borderRadius: '8px',
-    fontSize: '0.65rem',
-    fontWeight: 800
 }
 
 const footerStyle = {

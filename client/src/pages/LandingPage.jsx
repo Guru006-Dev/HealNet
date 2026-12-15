@@ -27,9 +27,9 @@ function LandingPage() {
     const [scrolled, setScrolled] = useState(false)
     const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
     const [liveStats, setLiveStats] = useState({
-        totalExperiences: 12500,
-        successRate: 94,
-        hospitals: 850
+        totalExperiences: 0,
+        successRate: 0,
+        hospitals: 0
     })
 
     useEffect(() => {
@@ -40,7 +40,7 @@ function LandingPage() {
                     setLiveStats({
                         totalExperiences: res.data.stats.totalExperiences,
                         successRate: res.data.stats.successRate,
-                        hospitals: res.data.hospitalStats?.length || 850
+                        hospitals: res.data.stats.hospitals
                     })
                 }
             } catch (err) {
@@ -245,9 +245,9 @@ function LandingPage() {
                     border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden'
                 }}>
                     {[
-                        { val: liveStats.totalExperiences, suffix: '+', label: 'Clinical Insights', icon: Heart },
-                        { val: liveStats.hospitals, suffix: '+', label: 'Medical Facilities', icon: Activity },
-                        { val: liveStats.successRate, suffix: '%', label: 'Outcome Accuracy', icon: ShieldCheck },
+                        { val: liveStats.totalExperiences, label: 'Shared Experiences', icon: Heart },
+                        { val: liveStats.hospitals, label: 'Hospitals Reviewed', icon: Activity },
+                        { val: liveStats.successRate, suffix: '%', label: 'Positive Outcomes', icon: ShieldCheck },
                         { val: 24, suffix: '/7', label: 'AI Availability', icon: Brain },
                     ].map((s, i) => (
                         <div key={i} className="stat-card" style={{
@@ -370,7 +370,7 @@ function LandingPage() {
                     Ready to Take Control?
                 </h2>
                 <p style={{ color: '#64748b', fontSize: '1.1rem', maxWidth: 500, margin: '0 auto 32px' }}>
-                    Join thousands of patients making smarter health decisions with AI-powered intelligence.
+                    Join patients sharing their experiences to help each other make better health decisions.
                 </p>
                 <button className="landing-btn" onClick={() => navigate('/register')} style={{
                     display: 'inline-flex', alignItems: 'center', gap: 10,

@@ -57,6 +57,7 @@ export const getAnalytics = async (req: Request, res: Response): Promise<void> =
         res.status(200).json({
             stats: {
                 totalExperiences,
+                hospitals: (await Experience.distinct('hospital')).length,
                 successRate: totalExperiences > 0 ? Math.round((successCount / totalExperiences) * 100) : 0
             },
             charts: {
@@ -87,21 +88,6 @@ export const getTrendingConditions = async (_req: Request, res: Response): Promi
             { $sort: { count: -1 } },
             { $limit: 8 }
         ]);
-
-        // Fallback static data if DB is empty
-        if (trending.length === 0) {
-            res.status(200).json([
-                { condition: 'Migraine', count: 47 },
-                { condition: 'Chest Pain', count: 38 },
-                { condition: 'Knee Surgery', count: 29 },
-                { condition: 'Skin Allergy', count: 24 },
-                { condition: 'Fertility', count: 19 },
-                { condition: 'Diabetes', count: 17 },
-                { condition: 'Back Pain', count: 14 },
-                { condition: 'Anxiety', count: 12 },
-            ]);
-            return;
-        }
 
         res.status(200).json(trending.map(t => ({ condition: t._id, count: t.count })));
     } catch (error: any) {
@@ -145,16 +131,6 @@ export const getTreatmentSuccess = async (req: Request, res: Response): Promise<
             { $sort: { successRate: -1 } },
             { $limit: 5 }
         ]);
-
-        // Fallback if empty
-        if (results.length === 0) {
-            res.status(200).json([
-                { treatment: 'Sumatriptan', successRate: 82, sampleSize: 156 },
-                { treatment: 'Propranolol', successRate: 74, sampleSize: 98 },
-                { treatment: 'Topiramate', successRate: 67, sampleSize: 72 },
-            ]);
-            return;
-        }
 
         res.status(200).json(results);
     } catch (error: any) {
@@ -208,17 +184,6 @@ export const getHospitalTrustScores = async (req: Request, res: Response): Promi
             { $sort: { trustScore: -1 } },
             { $limit: limit }
         ]);
-
-        if (hospitals.length === 0) {
-            res.status(200).json([
-                { name: 'Apollo Hospitals', trustScore: 94, totalCases: 1240 },
-                { name: 'AIIMS Delhi', trustScore: 91, totalCases: 980 },
-                { name: 'Fortis Healthcare', trustScore: 88, totalCases: 760 },
-                { name: 'Max Super Speciality', trustScore: 85, totalCases: 620 },
-                { name: 'Medanta', trustScore: 83, totalCases: 540 },
-            ]);
-            return;
-        }
 
         res.status(200).json(hospitals);
     } catch (error: any) {

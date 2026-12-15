@@ -4,7 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { getUserProfile } from '../../features/profile/profileSlice'
 import {
     Home, Brain, BookOpen, Bookmark, Building2,
-    TrendingUp, Users, ShieldCheck, Settings, Scale, UserCircle, Award, HeartHandshake, Sparkles
+    TrendingUp, Users, ShieldCheck, Settings, Scale, UserCircle, Award
 } from 'lucide-react'
 
 const NAV_ITEMS = [
@@ -39,10 +39,10 @@ function LeftSidebar() {
         ? user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
         : 'U'
 
-    const badge = profile?.badge || 'verified'
+    const badge = profile?.badge || 'new'
     const trustLabel = badge === 'verified' ? 'Verified Patient' : badge === 'contributor' ? 'Community Hero' : 'New Member'
 
-    const stats = profile?.stats || { experiencesShared: 1, insightsExplored: 12, communityImpact: 45 }
+    const stats = profile?.stats || { experiencesShared: '–', insightsExplored: '–', communityImpact: '–' }
 
     return (
         <aside className="hn-left">
@@ -63,15 +63,6 @@ function LeftSidebar() {
                                 <ShieldCheck size={10} style={{ marginRight: 2 }} /> {trustLabel}
                             </span>
 
-                            {/* Gamification Badges Section - Now aligned with name */}
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'rgba(56, 189, 248, 0.12)', color: '#0284c7', padding: '2px 8px', borderRadius: 6, fontSize: '0.6rem', fontWeight: 800, border: '1px solid rgba(56, 189, 248, 0.2)', whiteSpace: 'nowrap' }}>
-                                    <HeartHandshake size={10} /> Empathy Hero
-                                </div>
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, background: 'rgba(168, 85, 247, 0.12)', color: '#9333ea', padding: '2px 8px', borderRadius: 6, fontSize: '0.6rem', fontWeight: 800, border: '1px solid rgba(168, 85, 247, 0.2)', whiteSpace: 'nowrap' }}>
-                                    <Sparkles size={10} /> Top 5%
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>

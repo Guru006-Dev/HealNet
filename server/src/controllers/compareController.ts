@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
+import { recoveryDays } from '../utils/recoveryDays.js';
 
 export const compareEntities = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -38,23 +39,7 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
                     failureCount: {
                         $sum: { $cond: [{ $in: ['$outcome', ['complication', 'no improvement']] }, 1, 0] }
                     },
-                    totalRecoveryDays: {
-                        $sum: {
-                            $let: {
-                                vars: {
-                                    days: {
-                                        $convert: {
-                                            input: { $arrayElemAt: [{ $split: ['$recoveryTime', ' '] }, 0] },
-                                            to: 'int',
-                                            onError: 0,
-                                            onNull: 0
-                                        }
-                                    }
-                                },
-                                in: '$$days'
-                            }
-                        }
-                    },
+                    recoveryTimes: { $push: '$recoveryTime' },
                     lowCost: { $sum: { $cond: [{ $eq: ['$costRange', 'low'] }, 1, 0] } },
                     mediumCost: { $sum: { $cond: [{ $eq: ['$costRange', 'medium'] }, 1, 0] } },
                     highCost: { $sum: { $cond: [{ $eq: ['$costRange', 'high'] }, 1, 0] } }
@@ -66,7 +51,7 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
                     totalCases: 1,
                     successRate: { $round: [{ $multiply: [{ $divide: ['$successCount', '$totalCases'] }, 100] }] },
                     complicationRate: { $round: [{ $multiply: [{ $divide: ['$failureCount', '$totalCases'] }, 100] }] },
-                    avgRecoveryDays: { $round: [{ $divide: ['$totalRecoveryDays', '$totalCases'] }] },
+                    recoveryTimes: 1,
                     costDistribution: {
                         low: { $round: [{ $multiply: [{ $divide: ['$lowCost', '$totalCases'] }, 100] }] },
                         medium: { $round: [{ $multiply: [{ $divide: ['$mediumCost', '$totalCases'] }, 100] }] },
@@ -76,7 +61,12 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
             }
         ]);
 
-        let rankedResults = [...stats];
+        // Free-text recovery times are read here; unreadable ones are left out of the average.
+        let rankedResults = stats.map(({ recoveryTimes, ...rest }) => {
+            const days = recoveryTimes.map(recoveryDays).filter((d: number | null) => d !== null);
+            const avgRecoveryDays = days.length ? Math.round(days.reduce((a: number, b: number) => a + b, 0) / days.length) : null;
+            return { ...rest, avgRecoveryDays };
+        });
         // Apply priority ranking
         if (filters?.priority) {
             if (filters.priority === 'highestSuccess') {
@@ -84,7 +74,7 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
             } else if (filters.priority === 'lowestRisk') {
                 rankedResults.sort((a, b) => a.complicationRate - b.complicationRate);
             } else if (filters.priority === 'fastestRecovery') {
-                rankedResults.sort((a, b) => a.avgRecoveryDays - b.avgRecoveryDays);
+                rankedResults.sort((a, b) => (a.avgRecoveryDays ?? Infinity) - (b.avgRecoveryDays ?? Infinity));
             }
         } else {
             // Default sort by success rate
