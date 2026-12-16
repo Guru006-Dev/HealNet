@@ -69,3 +69,15 @@ describe('recovery times in weeks and months', () => {
         expect(res.body.rankedResults[0]).not.toHaveProperty('recoveryTimes');
     });
 });
+
+describe('treatment success ranking', () => {
+    it('ranks a well-tested treatment above a single lucky case', async () => {
+        await make({ treatment: 'One-off remedy' });                                     // 1 of 1
+        for (let i = 0; i < 7; i++) await make({ treatment: 'Triptans', outcome: i < 6 ? 'success' : 'no improvement' }); // 6 of 7
+        for (let i = 0; i < 4; i++) await make({ treatment: 'Mixed', outcome: i < 2 ? 'success' : 'no improvement' });   // 2 of 4
+
+        const res = await request(app).get('/api/analytics/treatment-success?condition=Migraine').expect(200);
+        expect(res.body.map((t: any) => [t.treatment, Math.round(t.successRate), t.sampleSize]))
+            .toEqual([['Triptans', 86, 7], ['One-off remedy', 100, 1], ['Mixed', 50, 4]]);
+    });
+});
