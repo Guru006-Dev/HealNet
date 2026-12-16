@@ -13,7 +13,6 @@ const ComparePage = () => {
     const [comparisonList, setComparisonList] = useState([])
     const [inputValue, setInputValue] = useState('')
     const [priority, setPriority] = useState('highestSuccess')
-    const [budgetRange, setBudgetRange] = useState('')
 
     const [loading, setLoading] = useState(false)
     const [comparisonResult, setComparisonResult] = useState(null)
@@ -58,7 +57,7 @@ const ComparePage = () => {
                 location,
                 comparisonType,
                 comparisonList,
-                filters: { priority, budgetRange }
+                filters: { priority }
             }
             const res = await axios.post('/api/analytics/compare', payload, {
                 headers: { Authorization: `Bearer ${user?.token}` }

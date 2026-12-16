@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import axios from 'axios'
 import { Shield, Smartphone, ChevronRight, CheckCircle2, AlertCircle, Loader2, Copy } from 'lucide-react'
 
@@ -17,7 +17,7 @@ function MFASetup({ user, onMFAActivated, mfaEnabled }) {
             const res = await axios.post('/api/auth/mfa/setup', {}, config)
             setSetupData(res.data)
             setStep('scan')
-        } catch (err) {
+        } catch {
             setError('Failed to initiate MFA setup')
         } finally {
             setLoading(false)
@@ -32,7 +32,7 @@ function MFASetup({ user, onMFAActivated, mfaEnabled }) {
             setBackupCodes(res.data.backupCodes)
             setStep('complete')
             if (onMFAActivated) onMFAActivated()
-        } catch (err) {
+        } catch {
             setError('Invalid code. Please try again.')
         } finally {
             setLoading(false)
@@ -47,7 +47,7 @@ function MFASetup({ user, onMFAActivated, mfaEnabled }) {
             await axios.post('/api/auth/mfa/disable', {}, config)
             setStep('idle')
             if (onMFAActivated) onMFAActivated()
-        } catch (err) {
+        } catch {
             setError('Failed to disable MFA')
         } finally {
             setLoading(false)

@@ -51,9 +51,8 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
-      - name: Lint (non-blocking until existing errors are cleaned up)
+      - name: Lint
         run: npm run lint
-        continue-on-error: true
       - name: Build
         run: npm run build
 

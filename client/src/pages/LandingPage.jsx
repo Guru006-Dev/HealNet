@@ -43,7 +43,7 @@ function LandingPage() {
                         hospitals: res.data.stats.hospitals
                     })
                 }
-            } catch (err) {
+            } catch {
                 console.log("Using fallback stats")
             }
         }

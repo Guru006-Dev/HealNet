@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { getAnalytics } from '../features/analytics/analyticsSlice'
-import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
 import { TrendingUp, Users, Activity, Building2 } from 'lucide-react'
 import {
@@ -31,7 +30,6 @@ function KPICard({ icon: Icon, label, value, color, borderColor }) {
 
 function AnalyticsPage() {
     const dispatch = useDispatch()
-    const navigate = useNavigate()
     const { data, isLoading, isError, message } = useSelector(s => s.analytics)
 
     useEffect(() => {
