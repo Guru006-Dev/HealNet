@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { analyzeSymptoms, reset } from '../features/query/querySlice'
-import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
 import { Brain, Activity, ArrowRight, CheckCircle, XCircle, Building2 } from 'lucide-react'
 import AIDisclaimer from '../components/AIDisclaimer'
@@ -9,7 +8,6 @@ import AIDisclaimer from '../components/AIDisclaimer'
 function QueryPage() {
     const [symptoms, setSymptoms] = useState('')
     const dispatch = useDispatch()
-    const navigate = useNavigate()
 
     const { results, isLoading, isError, message } = useSelector(s => s.query)
 

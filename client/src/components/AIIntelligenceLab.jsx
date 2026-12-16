@@ -22,7 +22,7 @@ const AIIntelligenceLab = () => {
                     headers: { Authorization: `Bearer ${user?.token}` }
                 })
                 if (res.data.trends) setLiveTrends(res.data.trends)
-            } catch (err) {
+            } catch {
                 console.log("Trend fetch failed")
             }
         }
@@ -46,16 +46,7 @@ const AIIntelligenceLab = () => {
                 }
             })
 
-            // Now we trigger a "Decipher" request to explain it
-            const decipherPrompt = `
-                I have a medical report with these details: 
-                Type: ${res.data.recordType}, Value: ${res.data.value} ${res.data.unit || ''}, Notes: ${res.data.notes}.
-                Task: Explain what this means in very simple, non-medical terms for a patient. 
-                Keep it under 2 sentences. Be supportive but professional.
-            `
-
-            // For now, we'll store the scanned info and navigate to the profile to save it
-            // but we'll show a quick "IQ Result" popup or something later
+            // Show the scanned values on the health profile, where they can be saved
             navigate('/health-profile', { state: { autoShowOCR: true, lastScan: res.data } })
         } catch (err) {
             console.error("Analysis failed", err)

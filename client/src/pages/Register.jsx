@@ -89,6 +89,7 @@ function Register() {
     }, [user, navigate])
 
     const onSubmit = data => {
+        // eslint-disable-next-line no-unused-vars -- drop confirmPassword before sending
         const { confirmPassword, ...rest } = data
         setErrorMsg('')
         dispatch(register(rest))

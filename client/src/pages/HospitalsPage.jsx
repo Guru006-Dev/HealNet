@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import axios from 'axios'
-import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
 import {
     Building2, MapPin, Star, Users,
-    ChevronRight, Filter,
+    ChevronRight,
     Award,
     BrainCircuit
 } from 'lucide-react'
 import HospitalIntelligence from '../components/HospitalIntelligence'
 
-const CONDITIONS = ['All', 'Cardiology', 'Neurology', 'Orthopaedics', 'Oncology', 'Fertility']
 
 function scoreColor(s) {
     if (s === null || s === undefined) return '#64748b'
@@ -91,7 +89,6 @@ function HospitalDetail({ h, onClose }) {
 function HospitalsPage() {
     const { user } = useSelector((state) => state.auth)
     const [selected, setSelected] = useState(null)
-    const [filter, setFilter] = useState('All')
     const [hospitals, setHospitals] = useState([])
     const [loading, setLoading] = useState(true)
 
@@ -123,30 +120,6 @@ function HospitalsPage() {
                                 <h1 style={{ fontSize: '1.75rem', fontWeight: 900, color: '#0f172a', margin: 0 }}>Hospital Intelligence</h1>
                                 <p style={{ margin: '4px 0 0', color: '#64748b', fontSize: '0.9rem' }}>Outcomes patients have shared, hospital by hospital.</p>
                             </div>
-                            <div style={{ display: 'flex', gap: 8 }}>
-                                <button style={{ background: '#f1f5f9', border: 'none', padding: '10px 16px', borderRadius: 10, fontSize: '0.8rem', fontWeight: 700, color: '#475569', cursor: 'pointer' }}>Generate Report</button>
-                            </div>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 16px', background: 'white', borderRadius: 16, border: '1px solid #e2e8f0' }}>
-                            <Filter size={16} color="#94a3b8" />
-                            <div style={{ display: 'flex', gap: 10, overflowX: 'auto' }}>
-                                {CONDITIONS.map(c => (
-                                    <button
-                                        key={c}
-                                        onClick={() => setFilter(c)}
-                                        style={{
-                                            whiteSpace: 'nowrap', padding: '6px 14px', borderRadius: 10, border: '1.5px solid',
-                                            fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s',
-                                            background: filter === c ? '#0f172a' : 'transparent',
-                                            color: filter === c ? 'white' : '#64748b',
-                                            borderColor: filter === c ? '#0f172a' : '#e2e8f0'
-                                        }}
-                                    >
-                                        {c}
-                                    </button>
-                                ))}
-                            </div>
                         </div>
                     </div>
                 )}
@@ -155,6 +128,8 @@ function HospitalsPage() {
                     <HospitalDetail h={selected} onClose={() => setSelected(null)} />
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        {loading && <p style={{ color: '#64748b' }}>Loading hospitals...</p>}
+                        {!loading && hospitals.length === 0 && <p style={{ color: '#64748b' }}>No hospitals yet. They appear here once someone shares an experience.</p>}
                         {hospitals.map(h => (
                             <HospitalCard key={h._id || h.id} h={h} onClick={setSelected} />
                         ))}

@@ -31,7 +31,7 @@ function Navbar() {
                 })
                 setNotifications(data)
                 setUnreadCount(data.filter(n => !n.read).length)
-            } catch (err) {
+            } catch {
                 // Silently handle — notifications might not exist yet
                 setNotifications([])
             }
@@ -57,7 +57,9 @@ function Navbar() {
             })
             setNotifications(prev => prev.map(n => ({ ...n, read: true })))
             setUnreadCount(0)
-        } catch (err) { }
+        } catch {
+            // Leave the notifications as they were; the next refresh shows the real state
+        }
     }
 
     const onLogout = () => {

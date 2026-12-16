@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout'
 import { createExperience, reset } from '../features/experiences/experienceSlice'
-import { searchHospitals, reset as resetHospitals } from '../features/hospitals/hospitalSlice'
+import { searchHospitals } from '../features/hospitals/hospitalSlice'
 import {
     PenSquare, Search, MapPin, CheckCircle, Shield,
     Eye, ChevronRight, ChevronLeft, Star,
@@ -32,8 +33,8 @@ function ExperiencePage() {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const { user } = useSelector(s => s.auth)
-    const { isLoading, isSuccess, isError, message } = useSelector(s => s.experiences)
-    const { searchResults, isLoading: hospitalsLoading } = useSelector(s => s.hospitals)
+    const { isLoading, isSuccess } = useSelector(s => s.experiences)
+    const { searchResults } = useSelector(s => s.hospitals)
 
     const [currentStep, setCurrentStep] = useState(1)
     const [isAnonymous, setIsAnonymous] = useState(user?.isAnonymous || false)

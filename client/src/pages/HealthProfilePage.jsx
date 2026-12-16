@@ -89,7 +89,7 @@ const HealthProfilePage = () => {
             });
             setSavedStatus('Profile updated successfully!');
             setTimeout(() => setSavedStatus(null), 3000);
-        } catch (err) {
+        } catch {
             setSavedStatus('Failed to update profile.');
         } finally {
             setLoading(false);
@@ -114,7 +114,7 @@ const HealthProfilePage = () => {
             setShowLogModal(false);
             setEditingLog(null);
             setLogFormData({ recordType: 'Vitals', value: '', unit: '', date: new Date().toISOString().split('T')[0], notes: '' });
-        } catch (err) {
+        } catch {
             alert('Failed to save record');
         } finally {
             setLoading(false);
@@ -159,7 +159,7 @@ const HealthProfilePage = () => {
                 headers: { Authorization: `Bearer ${user.token}` }
             });
             setHealthLogs(healthLogs.filter(l => l._id !== id));
-        } catch (err) {
+        } catch {
             alert('Failed to delete');
         }
     };

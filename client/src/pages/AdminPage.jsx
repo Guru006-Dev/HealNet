@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { getReports, updateReportStatus } from '../features/reports/reportSlice'
 import { useNavigate } from 'react-router-dom'
