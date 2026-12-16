@@ -151,8 +151,8 @@ export const getHospitalInsights = async (req: Request, res: Response): Promise<
             // Check if ID 1, 2, 3 etc matches our demo set names
             const mockNames: Record<string, string> = {
                 '1': 'Apollo Hospitals',
-                '2': 'AIIMS Delhi',
-                '3': 'Fortis Healthcare',
+                '2': 'AIIMS',
+                '3': 'Fortis Hospital',
                 '4': 'Max Super Speciality',
                 '5': 'Narayana Health',
                 '6': 'Manipal Hospital'
