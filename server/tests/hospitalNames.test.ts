@@ -47,3 +47,20 @@ it('fixes experiences saved before names were matched', async () => {
     expect(await Hospital.countDocuments()).toBe(2);
     expect(await syncHospitalNames()).toBe(0);
 });
+
+it('merges a renamed built-in hospital into the name experiences use, keeping its details', async () => {
+    await Hospital.create({ name: 'AIIMS Delhi', city: 'New Delhi', state: 'Delhi', website: 'https://aiims.edu' });
+    await Hospital.create({ name: 'AIIMS', city: 'Delhi' });
+    await Hospital.create({ name: 'Fortis Healthcare', city: 'Gurgaon', website: 'https://fortishealthcare.com' });
+    await Experience.insertMany([{ ...base, userId, hospital: 'AIIMS' }, { ...base, userId, hospital: 'AIIMS Delhi' }]);
+
+    expect(await syncHospitalNames()).toBe(1);
+    const names = (await Hospital.find().sort({ name: 1 })).map(h => [h.name, h.website ?? null]);
+    expect(names).toEqual([['AIIMS', 'https://aiims.edu'], ['Apollo Hospitals', null], ['Fortis Hospital', 'https://fortishealthcare.com']]);
+    expect((await Experience.find()).map(e => e.hospital)).toEqual(['AIIMS', 'AIIMS']);
+});
+
+it('files the old built-in name under the new one', async () => {
+    const res = await share({ hospital: 'aiims delhi' });
+    expect(res.body.hospital).toBe('AIIMS');
+});
