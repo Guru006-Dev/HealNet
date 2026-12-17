@@ -57,7 +57,7 @@ function CommunityCard({ exp }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <span style={{ fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{exp.isAnonymous ? 'Anonymous Member' : exp.userId?.name}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.65rem', fontWeight: 800, color: '#059669', background: '#ecfdf5', padding: '4px 10px', borderRadius: 20, border: '1px solid #d1fae5' }}>
-                            <Activity size={10} /> Verified Journey
+                            <Activity size={10} /> Shared Journey
                         </div>
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
@@ -201,7 +201,7 @@ function CommunityPage() {
                             <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 850 }}>{CIRCLES.find(c => c.id === activeCircle)?.name}</h3>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                                 <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} />
-                                <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{communityExperiences.length} Active Journeys Verified</span>
+                                <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{communityExperiences.length} Shared Journeys</span>
                             </div>
                         </div>
                         <div style={{ display: 'flex', gap: 10 }}>

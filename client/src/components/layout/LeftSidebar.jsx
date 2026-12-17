@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { getUserProfile } from '../../features/profile/profileSlice'
+import { badgeLabel } from '../../features/profile/badgeLabels'
 import {
     Home, Brain, BookOpen, Bookmark, Building2,
     TrendingUp, Users, ShieldCheck, Settings, Scale, UserCircle, Award
@@ -40,7 +41,7 @@ function LeftSidebar() {
         : 'U'
 
     const badge = profile?.badge || 'new'
-    const trustLabel = badge === 'verified' ? 'Verified Patient' : badge === 'contributor' ? 'Community Hero' : 'New Member'
+    const trustLabel = badgeLabel(badge)
 
     const stats = profile?.stats || { experiencesShared: '–', insightsExplored: '–', communityImpact: '–' }
 

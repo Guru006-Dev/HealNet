@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getPublicProfile } from '../features/profile/profileSlice';
+import { badgeLabel } from '../features/profile/badgeLabels';
 import AppLayout from '../components/layout/AppLayout';
 import {
     MapPin, Mail, Phone, Calendar, Shield, MessageSquare,
-    Verified, Award, Share2, Heart, Star, CheckCircle,
+    Award, Share2, Heart, Star,
     QrCode, X, AlertTriangle, Download
 } from 'lucide-react';
 import { ExperienceCard } from '../components/ExperienceCard';
@@ -197,7 +198,10 @@ function ProfilePage() {
                                     {isAnon ? 'Anonymous Patient' : user.name}
                                 </h1>
                                 {user.contributorBadge === 'verified' && !isAnon && (
-                                    <CheckCircle size={22} fill="#2563eb" color="white" />
+                                    // Earned by sharing experiences, not an identity check, so no "verified" tick
+                                    <span title="Top Contributor" aria-label="Top Contributor" style={{ display: 'inline-flex' }}>
+                                        <Award size={22} color="#d97706" />
+                                    </span>
                                 )}
                             </div>
                             <p style={{ color: '#64748b', fontSize: '1rem', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -262,8 +266,8 @@ function ProfilePage() {
                             <Award size={20} />
                         </div>
                         <div>
-                            <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-primary)', textTransform: 'capitalize', letterSpacing: '-0.01em' }}>{user.contributorBadge || 'New Member'}</div>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Reliability Tier</div>
+                            <div style={{ fontSize: '1.1rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>{badgeLabel(user.contributorBadge)}</div>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Contributor Level</div>
                         </div>
                     </div>
                 </div>
