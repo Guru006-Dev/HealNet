@@ -352,7 +352,7 @@ function LandingPage() {
                         }}>AP</div>
                         <div>
                             <div style={{ fontWeight: 700, color: 'white', fontSize: '0.95rem' }}>Anonymous Patient</div>
-                            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Verified Recovery — Migraine Treatment</div>
+                            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Shared Recovery — Migraine Treatment</div>
                         </div>
                     </div>
                 </div>
