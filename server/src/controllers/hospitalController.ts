@@ -3,6 +3,36 @@ import Hospital from '../models/Hospital.js';
 import Experience from '../models/Experience.js';
 import cache from '../utils/cache.js';
 import { escapeRegex, textMatch } from '../utils/textMatch.js';
+import { successLowerBound } from '../utils/ranking.js';
+
+// Case-insensitive comparison, so "migraine" and "Migraine" are one condition
+const ANY_CASE = { locale: 'en', strength: 2 };
+
+// @desc    Conditions people have shared experiences for, most shared first
+// @route   GET /api/hospitals/conditions
+// @access  Private
+export const getConditions = async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const cached = cache.get('hospital_conditions');
+        if (cached) {
+            res.status(200).json(cached);
+            return;
+        }
+        const conditions = await Experience.aggregate([
+            { $group: { _id: { key: { $toLower: '$condition' }, spelling: '$condition' }, cases: { $sum: 1 } } },
+            { $sort: { cases: -1 } },
+            // one entry per condition, shown in its most common spelling
+            { $group: { _id: '$_id.key', condition: { $first: '$_id.spelling' }, cases: { $sum: '$cases' } } },
+            { $sort: { cases: -1, condition: 1 } },
+            { $limit: 30 },
+            { $project: { _id: 0, condition: 1, cases: 1 } }
+        ]);
+        cache.set('hospital_conditions', conditions, 300);
+        res.status(200).json(conditions);
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
 
 // @desc    Search hospitals by name or city
 // @route   GET /api/hospitals
@@ -43,7 +73,9 @@ export const searchHospitals = async (req: Request, res: Response): Promise<void
 // @access  Private
 export const getAllHospitals = async (req: Request, res: Response): Promise<void> => {
     try {
-        const cacheKey = 'all_hospitals';
+        // With ?condition=, only that condition's experiences count, and hospitals without any are left out
+        const condition = typeof req.query.condition === 'string' ? req.query.condition.trim() : '';
+        const cacheKey = condition ? `all_hospitals_${condition.toLowerCase()}` : 'all_hospitals';
         const cachedData = cache.get(cacheKey);
         if (cachedData) {
             res.status(200).json(cachedData);
@@ -52,15 +84,25 @@ export const getAllHospitals = async (req: Request, res: Response): Promise<void
 
         const [list, stats] = await Promise.all([
             Hospital.find().sort({ name: 1 }).lean(),
-            Experience.aggregate([{ $group: {
-                _id: '$hospital',
-                cases: { $sum: 1 },
-                positive: { $sum: { $cond: [{ $in: ['$outcome', ['success', 'improvement']] }, 1, 0] } }
-            } }])
+            Experience.aggregate([
+                ...(condition ? [{ $match: { condition } }] : []),
+                { $group: {
+                    _id: '$hospital',
+                    cases: { $sum: 1 },
+                    positive: { $sum: { $cond: [{ $in: ['$outcome', ['success', 'improvement']] }, 1, 0] } }
+                } }
+            ]).collation(ANY_CASE)
         ]);
         const byName = new Map(stats.map(s => [s._id, s]));
         // score: share of shared experiences with a positive outcome, or null when there are none
-        const hospitals = list.map(h => {
+        const supported = (name: string) => {
+            const s = byName.get(name);
+            return s ? successLowerBound(s.positive / s.cases, s.cases) : 0;
+        };
+        const shown = condition
+            ? list.filter(h => byName.has(h.name)).sort((a, b) => supported(b.name) - supported(a.name))
+            : list;
+        const hospitals = shown.map(h => {
             const s = byName.get(h.name);
             return { ...h, cases: s?.cases ?? 0, score: s ? Math.round((s.positive / s.cases) * 100) : null };
         });
