@@ -144,6 +144,17 @@ The symptom checker uses that index to find experiences with a similar meaning, 
 npx tsx scripts/index-experiences.ts
 ```
 
+### 5. Run the tests
+From the repository folder:
+
+```bash
+(cd server && npm test)               # API tests, using an in-memory MongoDB
+(cd client && npm test)               # page and state tests
+(cd ai_service && python -m pytest)   # AI service tests
+```
+
+CI runs all of these, plus lint and a Docker build, on every pull request.
+
 ---
 
 ## 📄 License & Credits
