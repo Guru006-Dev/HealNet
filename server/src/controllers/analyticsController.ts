@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
 import { textMatch } from '../utils/textMatch.js';
+import { successLowerBound } from '../utils/ranking.js';
 
 // @desc    Get analytics data
 // @route   GET /api/analytics
@@ -99,12 +100,6 @@ export const getTrendingConditions = async (_req: Request, res: Response): Promi
 // @desc    Get treatment success rates for a condition
 // @route   GET /api/analytics/treatment-success?condition=migraine
 // @access  Public
-/** Wilson score lower bound (95%): the success rate we can be fairly sure of, given how many cases there are. */
-const successLowerBound = (rate: number, n: number): number => {
-    const z = 1.96;
-    return (rate + z * z / (2 * n) - z * Math.sqrt(rate * (1 - rate) / n + z * z / (4 * n * n))) / (1 + z * z / n);
-};
-
 export const getTreatmentSuccess = async (req: Request, res: Response): Promise<void> => {
     try {
         const condition = req.query.condition as string || 'Migraine';
