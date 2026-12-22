@@ -5,6 +5,7 @@ import { toggleHelpful } from '../features/experiences/experienceSlice'
 import { toggleSaveInsight } from '../features/insights/insightsSlice'
 import { addLike, removeLike } from '../features/likes/likesSlice'
 import { useNavigate, Link } from 'react-router-dom'
+import { OutcomeHistory } from './OutcomeHistory'
 import { Shield, Heart, Bookmark, Users, ChevronRight, ThumbsUp, MessageSquare, Send, Trash2, Brain } from 'lucide-react'
 
 /* Outcome badge styling */
@@ -235,6 +236,8 @@ export function ExperienceCard({ exp }) {
                     </div>
                 )}
             </div>
+
+            <OutcomeHistory exp={exp} labels={OUTCOME_MAP} />
 
             {/* Expandable description */}
             {exp.description && (

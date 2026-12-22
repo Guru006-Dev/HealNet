@@ -5,6 +5,7 @@ import AppLayout from '../components/layout/AppLayout'
 import { getMyExperiences, deleteExperience, updateExperience } from '../features/experiences/experienceSlice'
 import { BookOpen, Calendar, Building2, Clock, CheckCircle, AlertCircle, Activity, Trash2, Edit2, Search, X } from 'lucide-react'
 import { CardSkeleton } from '../components/Skeleton'
+import { OutcomeHistory } from '../components/OutcomeHistory'
 
 const OUTCOME_CONFIG = {
     success: { icon: CheckCircle, color: '#059669', bg: '#d1fae5', label: 'Success' },
@@ -15,6 +16,7 @@ const OUTCOME_CONFIG = {
 }
 
 function EditModal({ exp, onClose, onSave }) {
+    const [error, setError] = useState('')
     const [formData, setFormData] = useState({
         condition: exp.condition || '',
         hospital: exp.hospital || '',
@@ -26,10 +28,14 @@ function EditModal({ exp, onClose, onSave }) {
 
     const handleChange = e => setFormData({ ...formData, [e.target.name]: e.target.value })
 
-    const handleSubmit = e => {
+    const handleSubmit = async e => {
         e.preventDefault()
-        if (window.confirm('Save changes to your health record?')) {
-            onSave(exp._id, formData)
+        if (!window.confirm('Save changes to your health record?')) return
+        setError('')
+        try {
+            await onSave(exp._id, formData)
+        } catch (message) {
+            setError(`Could not save your changes: ${message}`)
         }
     }
 
@@ -39,7 +45,7 @@ function EditModal({ exp, onClose, onSave }) {
                 <div style={{ padding: '24px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                         <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>Edit Journey Entry</h3>
-                        <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>Make sure your medical details are up to date.</p>
+                        <p style={{ margin: '2px 0 0 0', fontSize: '0.75rem', color: '#64748b' }}>If the outcome changes, the earlier one is kept in the history others can see.</p>
                     </div>
                     <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: 8, border: 'none', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
                         <X size={18} color="#64748b" />
@@ -79,6 +85,8 @@ function EditModal({ exp, onClose, onSave }) {
                         <label style={labelStyleSmall}>Personal Reflection</label>
                         <textarea name="description" value={formData.description} onChange={handleChange} style={{ ...inputStyleSmall, height: 80, resize: 'none' }} />
                     </div>
+
+                    {error && <p role="alert" style={{ margin: 0, color: '#dc2626', fontSize: '0.8rem' }}>{error}</p>}
 
                     <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
                         <button type="button" onClick={onClose} style={{ flex: 1, padding: '12px', borderRadius: 12, border: '1.5px solid #e2e8f0', background: 'white', fontWeight: 700, cursor: 'pointer' }}>
@@ -177,6 +185,8 @@ function TimelineCard({ exp, isLast, onDelete, onEdit }) {
                     )}
                 </div>
 
+                <OutcomeHistory exp={exp} labels={OUTCOME_CONFIG} />
+
                 {exp.description && (
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '12px 0' }}>
                         {exp.description.slice(0, 200)}{exp.description.length > 200 ? '…' : ''}
@@ -206,7 +216,7 @@ function TimelineCard({ exp, isLast, onDelete, onEdit }) {
                             onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--blue-trust)'; e.currentTarget.style.background = 'var(--blue-light)' }}
                             onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.background = 'white' }}
                         >
-                            <Edit2 size={12} /> Edit
+                            <Edit2 size={12} /> {exp.outcome === 'ongoing' ? 'Update outcome' : 'Edit'}
                         </button>
                         <button
                             onClick={() => {
@@ -243,8 +253,9 @@ function MyJourneyPage() {
         dispatch(getMyExperiences())
     }, [dispatch, user, navigate])
 
-    const handleSaveEdit = (id, data) => {
-        dispatch(updateExperience({ id, data }))
+    // Rejects when saving fails, so the form stays open with what was typed
+    const handleSaveEdit = async (id, data) => {
+        await dispatch(updateExperience({ id, data })).unwrap()
         setEditingExp(null)
     }
 
