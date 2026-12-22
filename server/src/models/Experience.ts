@@ -8,6 +8,7 @@ export interface IExperience extends Document {
     treatment: string;
     outcome: 'success' | 'improvement' | 'ongoing' | 'no improvement' | 'complication';
     recoveryTime: string;
+    outcomeHistory: { outcome: string; recoveryTime: string; changedAt: Date }[];
     description?: string;
     city?: string;
     costRange?: string;
@@ -31,6 +32,8 @@ const ExperienceSchema: Schema = new Schema({
         required: true
     },
     recoveryTime: { type: String, required: true },
+    // Earlier outcomes, oldest first; changedAt is when each one was replaced. Only the server writes this.
+    outcomeHistory: [{ _id: false, outcome: String, recoveryTime: String, changedAt: Date }],
     description: { type: String },
     city: { type: String },
     costRange: { type: String },

@@ -214,7 +214,11 @@ export const updateExperience = async (req: any, res: Response): Promise<void> =
         }
 
         if (req.body.hospital) req.body.hospital = await resolveHospitalName(req.body.hospital, req.body.city ?? experience.city);
-        const updatedExperience = await Experience.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const outcomeChanged = req.body.outcome && req.body.outcome !== experience.outcome;
+        const updatedExperience = await Experience.findByIdAndUpdate(req.params.id, {
+            $set: req.body,
+            ...(outcomeChanged && { $push: { outcomeHistory: { outcome: experience.outcome, recoveryTime: experience.recoveryTime, changedAt: new Date() } } })
+        }, { new: true });
         if (updatedExperience) await indexExperience(updatedExperience);
         res.status(200).json(updatedExperience);
     } catch (error: any) {
