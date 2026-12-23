@@ -45,3 +45,20 @@ it('picks no cheapest option when nobody shared a cost', async () => {
     expect(screen.getAllByText('No costs shared yet')).toHaveLength(2)
     expect(screen.queryByText('TOP PICK')).toBeNull()
 })
+
+it('asks for advice on the comparison shown, not on what was typed since', async () => {
+    const options = [result('AIIMS', null), result('Apollo', null), result('Fortis', null)]
+    const post = await compare(options)
+    fireEvent.change(screen.getByLabelText('Condition *'), { target: { value: 'Asthma' } })
+    post.mockResolvedValue({ data: { insight: 'Ask AIIMS first.' } })
+    fireEvent.click(screen.getByRole('button', { name: /AI Recommendation/ }))
+
+    expect(await screen.findByText('Ask AIIMS first.')).toBeTruthy()
+    expect(post.mock.calls[1][0]).toBe('/api/ai/hospital-compare')
+    expect(post.mock.calls[1][1]).toEqual({ comparisonType: 'hospital', condition: 'Migraine', treatment: 'Surgery', options })
+})
+
+it('offers no advice when only one option has data', async () => {
+    await compare([result('AIIMS', null)])
+    expect(screen.queryByRole('button', { name: /AI Recommendation/ })).toBeNull()
+})

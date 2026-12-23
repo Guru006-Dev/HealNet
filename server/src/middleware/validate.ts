@@ -119,7 +119,20 @@ export const schemas = {
         userProfileContext: z.unknown().optional()
     }),
     legacyQuery: z.object({ symptoms: text(4000) }),
-    hospitalCompare: z.object({ hospitalA: text(200), hospitalB: text(200), condition: optText(200) }),
+    // options: the results of POST /api/analytics/compare
+    hospitalCompare: z.object({
+        comparisonType: z.enum(['hospital', 'treatment']),
+        condition: text(200),
+        treatment: optText(2000),
+        options: z.array(z.object({
+            entity: text(2000),
+            totalCases: z.number(),
+            successRate: z.number(),
+            complicationRate: z.number(),
+            avgRecoveryDays: z.number().nullable(),
+            cost: z.object({ median: z.number(), lowest: z.number(), highest: z.number(), count: z.number() }).nullable()
+        })).min(2).max(3)
+    }),
     experienceDraft: z.object({
         condition: optText(200),
         symptoms: z.union([z.string().max(2000), z.array(z.string().max(200)).max(50)]).optional(),
