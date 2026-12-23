@@ -5,6 +5,7 @@ import AppLayout from '../components/layout/AppLayout'
 import { getMySavedInsights, deleteSavedInsight } from '../features/insights/insightsSlice'
 import { Bookmark, Trash2, Heart, Users, BookmarkX } from 'lucide-react'
 import { CardSkeleton } from '../components/Skeleton'
+import { formatCost } from '../utils/formatCost'
 
 const OUTCOME_MAP = {
     success: { label: '✓ Success', cls: 'success' },
@@ -65,7 +66,7 @@ function SavedCard({ exp, onUnsave }) {
                 {exp.costRange && (
                     <div>
                         <div className="hn-data-item-lbl">Cost</div>
-                        <div className="hn-data-item-val">{exp.costRange}</div>
+                        <div className="hn-data-item-val">{formatCost(exp.costRange)}</div>
                     </div>
                 )}
             </div>

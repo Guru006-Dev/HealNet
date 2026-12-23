@@ -6,6 +6,7 @@ import { toggleSaveInsight } from '../features/insights/insightsSlice'
 import { addLike, removeLike } from '../features/likes/likesSlice'
 import { useNavigate, Link } from 'react-router-dom'
 import { OutcomeHistory } from './OutcomeHistory'
+import { formatCost } from '../utils/formatCost'
 import { Shield, Heart, Bookmark, Users, ChevronRight, ThumbsUp, MessageSquare, Send, Trash2, Brain } from 'lucide-react'
 
 /* Outcome badge styling */
@@ -226,7 +227,7 @@ export function ExperienceCard({ exp }) {
                 {exp.costRange && (
                     <div>
                         <div className="hn-data-item-lbl">💰 Cost Approx</div>
-                        <div className="hn-data-item-val">₹{Number(exp.costRange).toLocaleString('en-IN')}</div>
+                        <div className="hn-data-item-val">{formatCost(exp.costRange)}</div>
                     </div>
                 )}
             </div>
