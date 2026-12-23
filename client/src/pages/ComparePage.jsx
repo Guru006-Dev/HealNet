@@ -22,10 +22,10 @@ const ComparePage = () => {
     const [comparisonList, setComparisonList] = useState([])
     const [inputValue, setInputValue] = useState('')
     const [priority, setPriority] = useState('highestSuccess')
-    const [rankedBy, setRankedBy] = useState('highestSuccess') // what the shown results were ranked by
 
     const [loading, setLoading] = useState(false)
     const [comparisonResult, setComparisonResult] = useState(null)
+    const [compared, setCompared] = useState(null) // what the shown results were asked for; the form may have changed since
     const [error, setError] = useState('')
 
     // AI Insight States
@@ -74,7 +74,7 @@ const ComparePage = () => {
                 headers: { Authorization: `Bearer ${user?.token}` }
             });
             setComparisonResult(res.data.rankedResults);
-            setRankedBy(priority);
+            setCompared(payload);
         } catch (err) {
             setError(err.response?.data?.message || 'Comparison failed.');
         } finally {
@@ -83,13 +83,13 @@ const ComparePage = () => {
     }
 
     const fetchAiInsight = async () => {
-        if (!comparisonResult || comparisonResult.length < 2) return;
         setAiLoading(true);
         try {
             const res = await axios.post('/api/ai/hospital-compare', {
-                hospitalA: comparisonResult[0],
-                hospitalB: comparisonResult[1],
-                condition: condition
+                comparisonType: compared.comparisonType,
+                condition: compared.condition,
+                treatment: compared.treatment,
+                options: comparisonResult
             }, {
                 headers: { Authorization: `Bearer ${user?.token}` }
             });
@@ -270,7 +270,7 @@ const ComparePage = () => {
                             Comparison Results
                         </div>
                         <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', background: 'white', padding: '4px 10px', borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                            Ranked by: {PRIORITIES[rankedBy].short}
+                            Ranked by: {PRIORITIES[compared.filters.priority].short}
                         </div>
                     </div>
 
@@ -281,7 +281,7 @@ const ComparePage = () => {
                                 background: index === 0 ? '#f0f9ff' : 'white',
                                 borderRight: index !== comparisonResult.length - 1 ? '1px solid #e2e8f0' : 'none'
                             }}>
-                                {index === 0 && (rankedBy !== 'lowestCost' || res.cost) && (
+                                {index === 0 && (compared.filters.priority !== 'lowestCost' || res.cost) && (
                                     <div style={{
                                         position: 'absolute', top: 0, right: 0, background: '#f59e0b', color: '#fffbeb',
                                         fontSize: '0.65rem', fontWeight: 800, padding: '4px 8px', borderBottomLeftRadius: 8
@@ -358,6 +358,8 @@ const ComparePage = () => {
                                 </p>
                                 <AIDisclaimer />
                             </>
+                        ) : comparisonResult.length < 2 ? (
+                            <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Advice needs at least 2 options with shared experiences.</p>
                         ) : (
                             <button
                                 onClick={fetchAiInsight}

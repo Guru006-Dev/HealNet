@@ -206,16 +206,16 @@ export const processMedicalReportOCR = async (req: any, res: Response): Promise<
  */
 export const getComparisonAIInsight = async (req: Request, res: Response): Promise<void> => {
     try {
-        const { hospitalA, hospitalB, condition } = req.body;
+        const { comparisonType, condition, treatment, options } = req.body;
 
         const aiPrompt = `
-            You are a HealNet Medical Advisor. Compare these two hospitals for treating "${condition}":
-            Hospital A: ${JSON.stringify(hospitalA)}
-            Hospital B: ${JSON.stringify(hospitalB)}
+            You are a HealNet Medical Advisor. Compare these ${comparisonType}s for "${condition}"${treatment ? `, treated with "${treatment}"` : ''}.
+            The data comes from experiences patients shared. Rates are percentages, costs are in rupees, and null means nobody shared it:
+            ${JSON.stringify(options)}
 
-            Based on the clinical data provided (rating, success stories, trust tier, metrics), 
-            provide a 3-sentence expert recommendation on which hospital might be better for this specific condition. 
-            Highlight one specific strength for each. Be professional and objective.
+            In 3 or 4 short sentences, say which ${comparisonType} the data favours and one strength of each.
+            Use only this data, and do not add facts, ratings or reputations from elsewhere.
+            If there are only a few cases, say plainly that this is too little to be sure. Be professional and objective.
         `;
 
         const insight = await generateAIResponse(aiPrompt);
