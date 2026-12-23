@@ -33,11 +33,6 @@ function avatarColor(str = '') {
     return AVATAR_COLORS[i] || AVATAR_COLORS[0]
 }
 
-function simScore(exp) {
-    const seed = (exp._id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0)
-    return 62 + (seed % 35)
-}
-
 export function ExperienceCard({ exp }) {
     const navigate = useNavigate()
     const dispatch = useDispatch()
@@ -73,7 +68,6 @@ export function ExperienceCard({ exp }) {
     const initials = isAnon
         ? '?'
         : authorName.split(' ').map(w => w[0]).join('').slice(0, 2)
-    const score = simScore(exp)
 
     const handleHelpful = () => {
         if (!user) { navigate('/login'); return }
@@ -293,14 +287,6 @@ export function ExperienceCard({ exp }) {
                 <button className="hn-footer-btn" onClick={() => navigate(`/search?condition=${encodeURIComponent(exp.condition)}`)}>
                     <Users size={12} /> Similar
                 </button>
-
-                {/* Match score */}
-                <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--blue-trust)' }}>{score}% match</span>
-                    <div style={{ width: 40, height: 4, background: 'var(--border)', borderRadius: 999, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${score}%`, background: 'linear-gradient(90deg, #2563eb, #10b981)', borderRadius: 999 }} />
-                    </div>
-                </div>
 
                 {/* AI Interactive Button */}
                 <div style={{ width: '100%', marginTop: '0.6rem' }}>
