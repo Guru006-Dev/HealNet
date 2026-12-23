@@ -6,6 +6,7 @@ import { getMyExperiences, deleteExperience, updateExperience } from '../feature
 import { BookOpen, Calendar, Building2, Clock, CheckCircle, AlertCircle, Activity, Trash2, Edit2, Search, X } from 'lucide-react'
 import { CardSkeleton } from '../components/Skeleton'
 import { OutcomeHistory } from '../components/OutcomeHistory'
+import { formatCost } from '../utils/formatCost'
 
 const OUTCOME_CONFIG = {
     success: { icon: CheckCircle, color: '#059669', bg: '#d1fae5', label: 'Success' },
@@ -180,7 +181,7 @@ function TimelineCard({ exp, isLast, onDelete, onEdit }) {
                     {exp.costRange && (
                         <div>
                             <div className="hn-data-item-lbl">💰 Cost Approx</div>
-                            <div className="hn-data-item-val">₹{Number(exp.costRange).toLocaleString('en-IN')}</div>
+                            <div className="hn-data-item-val">{formatCost(exp.costRange)}</div>
                         </div>
                     )}
                 </div>

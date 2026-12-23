@@ -4,15 +4,25 @@ import axios from 'axios'
 import AppLayout from '../components/layout/AppLayout'
 import { Search, MapPin, Building2, Activity, ArrowRight, BarChart3, Brain, Sparkles, Loader2 } from 'lucide-react'
 import AIDisclaimer from '../components/AIDisclaimer'
+import { formatCost } from '../utils/formatCost'
+
+const PRIORITIES = {
+    highestSuccess: { option: 'Highest Success Rate', short: 'Highest Success' },
+    lowestRisk: { option: 'Lowest Complication Risk', short: 'Lowest Risk' },
+    fastestRecovery: { option: 'Fastest Recovery Time', short: 'Fastest Recovery' },
+    lowestCost: { option: 'Lowest Cost', short: 'Lowest Cost' },
+}
 
 const ComparePage = () => {
     const { user } = useSelector((state) => state.auth)
     const [condition, setCondition] = useState('')
     const [location, setLocation] = useState('')
+    const [treatment, setTreatment] = useState('')
     const [comparisonType, setComparisonType] = useState('hospital')
     const [comparisonList, setComparisonList] = useState([])
     const [inputValue, setInputValue] = useState('')
     const [priority, setPriority] = useState('highestSuccess')
+    const [rankedBy, setRankedBy] = useState('highestSuccess') // what the shown results were ranked by
 
     const [loading, setLoading] = useState(false)
     const [comparisonResult, setComparisonResult] = useState(null)
@@ -55,6 +65,7 @@ const ComparePage = () => {
             const payload = {
                 condition,
                 location,
+                treatment: comparisonType === 'hospital' ? treatment : undefined,
                 comparisonType,
                 comparisonList,
                 filters: { priority }
@@ -63,6 +74,7 @@ const ComparePage = () => {
                 headers: { Authorization: `Bearer ${user?.token}` }
             });
             setComparisonResult(res.data.rankedResults);
+            setRankedBy(priority);
         } catch (err) {
             setError(err.response?.data?.message || 'Comparison failed.');
         } finally {
@@ -110,10 +122,11 @@ const ComparePage = () => {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 20 }}>
                         {/* Condition */}
                         <div>
-                            <label style={labelStyle}>Condition *</label>
+                            <label htmlFor="compare-condition" style={labelStyle}>Condition *</label>
                             <div style={{ position: 'relative' }}>
                                 <Activity size={15} style={{ position: 'absolute', left: 12, top: 11, color: '#94a3b8' }} />
                                 <input
+                                    id="compare-condition"
                                     type="text"
                                     placeholder="e.g. Migraine"
                                     style={{ ...inputStyle, paddingLeft: 36 }}
@@ -126,10 +139,11 @@ const ComparePage = () => {
 
                         {/* Location */}
                         <div>
-                            <label style={labelStyle}>Location (Optional)</label>
+                            <label htmlFor="compare-location" style={labelStyle}>Location (Optional)</label>
                             <div style={{ position: 'relative' }}>
                                 <MapPin size={15} style={{ position: 'absolute', left: 12, top: 11, color: '#94a3b8' }} />
                                 <input
+                                    id="compare-location"
                                     type="text"
                                     placeholder="City"
                                     style={{ ...inputStyle, paddingLeft: 36 }}
@@ -141,8 +155,9 @@ const ComparePage = () => {
 
                         {/* Compare Type */}
                         <div>
-                            <label style={labelStyle}>Compare *</label>
+                            <label htmlFor="compare-type" style={labelStyle}>Compare *</label>
                             <select
+                                id="compare-type"
                                 style={inputStyle}
                                 value={comparisonType}
                                 onChange={(e) => {
@@ -155,17 +170,31 @@ const ComparePage = () => {
                             </select>
                         </div>
 
+                        {/* Treatment: without it, a hospital's costs mix surgery with tablets */}
+                        {comparisonType === 'hospital' && (
+                            <div>
+                                <label htmlFor="compare-treatment" style={labelStyle}>Treatment (Optional)</label>
+                                <input
+                                    id="compare-treatment"
+                                    type="text"
+                                    placeholder="For a fair cost comparison"
+                                    style={inputStyle}
+                                    value={treatment}
+                                    onChange={(e) => setTreatment(e.target.value)}
+                                />
+                            </div>
+                        )}
+
                         {/* Priority */}
                         <div>
-                            <label style={labelStyle}>Priority Metric *</label>
+                            <label htmlFor="compare-priority" style={labelStyle}>Priority Metric *</label>
                             <select
+                                id="compare-priority"
                                 style={inputStyle}
                                 value={priority}
                                 onChange={(e) => setPriority(e.target.value)}
                             >
-                                <option value="highestSuccess">Highest Success Rate</option>
-                                <option value="lowestRisk">Lowest Complication Risk</option>
-                                <option value="fastestRecovery">Fastest Recovery Time</option>
+                                {Object.entries(PRIORITIES).map(([value, { option }]) => <option key={value} value={value}>{option}</option>)}
                             </select>
                         </div>
                     </div>
@@ -241,7 +270,7 @@ const ComparePage = () => {
                             Comparison Results
                         </div>
                         <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', background: 'white', padding: '4px 10px', borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                            Ranked by: {priority === 'highestSuccess' ? 'Highest Success' : priority === 'lowestRisk' ? 'Lowest Risk' : 'Fastest Recovery'}
+                            Ranked by: {PRIORITIES[rankedBy].short}
                         </div>
                     </div>
 
@@ -252,7 +281,7 @@ const ComparePage = () => {
                                 background: index === 0 ? '#f0f9ff' : 'white',
                                 borderRight: index !== comparisonResult.length - 1 ? '1px solid #e2e8f0' : 'none'
                             }}>
-                                {index === 0 && (
+                                {index === 0 && (rankedBy !== 'lowestCost' || res.cost) && (
                                     <div style={{
                                         position: 'absolute', top: 0, right: 0, background: '#f59e0b', color: '#fffbeb',
                                         fontSize: '0.65rem', fontWeight: 800, padding: '4px 8px', borderBottomLeftRadius: 8
@@ -294,11 +323,14 @@ const ComparePage = () => {
 
                                     {/* Costs */}
                                     <div>
-                                        <div style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 600, marginBottom: 8 }}>Cost Distribution</div>
-                                        <div style={{ display: 'flex', height: 20, borderRadius: 4, overflow: 'hidden', fontSize: '0.65rem', fontWeight: 700, color: 'white', textAlign: 'center', lineHeight: '20px' }}>
-                                            {res.costDistribution.low > 0 && <div style={{ background: '#22c55e', width: `${res.costDistribution.low}%` }}>Low</div>}
-                                            {res.costDistribution.medium > 0 && <div style={{ background: '#eab308', width: `${res.costDistribution.medium}%` }}>Med</div>}
-                                            {res.costDistribution.high > 0 && <div style={{ background: '#ef4444', width: `${res.costDistribution.high}%` }}>High</div>}
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
+                                            <span style={{ color: '#475569', fontWeight: 600 }}>Typical Cost</span>
+                                            <span style={{ color: '#0f172a', fontWeight: 800 }}>{res.cost ? formatCost(res.cost.median) : 'N/A'}</span>
+                                        </div>
+                                        <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: 4 }}>
+                                            {!res.cost ? 'No costs shared yet'
+                                                : res.cost.count === 1 ? 'From 1 person'
+                                                    : `${formatCost(res.cost.lowest)} to ${formatCost(res.cost.highest)}, from ${res.cost.count} people`}
                                         </div>
                                     </div>
                                 </div>

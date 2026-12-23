@@ -70,6 +70,21 @@ describe('recovery times in weeks and months', () => {
     });
 });
 
+describe('cost comparison', () => {
+    it('compares what people paid for one treatment, cheapest first and unknown costs last', async () => {
+        await make({ hospital: 'Fortis', treatment: 'Surgery', costRange: 'medium' });
+        await make({ hospital: 'Apollo', treatment: 'Surgery', costRange: '80000' });
+        await make({ hospital: 'Apollo', treatment: 'Tablets', costRange: '200' });
+        await make({ hospital: 'AIIMS', treatment: 'surgery', costRange: '20000-30000' });
+
+        const res = await request(app).post('/api/analytics/compare').send({
+            comparisonType: 'hospital', comparisonList: ['Apollo', 'AIIMS', 'Fortis'], treatment: 'Surgery', filters: { priority: 'lowestCost' }
+        }).expect(200);
+        expect(res.body.rankedResults.map((r: any) => [r.entity, r.cost?.median ?? null, r.totalCases]))
+            .toEqual([['AIIMS', 25000, 1], ['Apollo', 80000, 1], ['Fortis', null, 1]]);
+    });
+});
+
 describe('treatment success ranking', () => {
     it('ranks a well-tested treatment above a single lucky case', async () => {
         await make({ treatment: 'One-off remedy' });                                     // 1 of 1

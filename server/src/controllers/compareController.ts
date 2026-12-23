@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
 import Experience from '../models/Experience.js';
 import { recoveryDays } from '../utils/recoveryDays.js';
+import { costSummary } from '../utils/costRupees.js';
 import { textMatch } from '../utils/textMatch.js';
 
 export const compareEntities = async (req: Request, res: Response): Promise<void> => {
     try {
-        const { condition, location, comparisonType, comparisonList, filters } = req.body;
+        const { condition, location, treatment, comparisonType, comparisonList, filters } = req.body;
 
         if (!comparisonType || !comparisonList || !Array.isArray(comparisonList)) {
             res.status(400).json({ message: 'Missing required comparison parameters' });
@@ -19,6 +20,7 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
         let groupEntityField = '';
         if (comparisonType === 'hospital') {
             matchStage.hospital = { $in: comparisonList };
+            if (treatment) matchStage.treatment = textMatch(treatment);
             groupEntityField = '$hospital';
         } else if (comparisonType === 'treatment') {
             matchStage.treatment = { $in: comparisonList };
@@ -41,9 +43,7 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
                         $sum: { $cond: [{ $in: ['$outcome', ['complication', 'no improvement']] }, 1, 0] }
                     },
                     recoveryTimes: { $push: '$recoveryTime' },
-                    lowCost: { $sum: { $cond: [{ $eq: ['$costRange', 'low'] }, 1, 0] } },
-                    mediumCost: { $sum: { $cond: [{ $eq: ['$costRange', 'medium'] }, 1, 0] } },
-                    highCost: { $sum: { $cond: [{ $eq: ['$costRange', 'high'] }, 1, 0] } }
+                    costs: { $push: '$costRange' }
                 }
             },
             {
@@ -53,20 +53,16 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
                     successRate: { $round: [{ $multiply: [{ $divide: ['$successCount', '$totalCases'] }, 100] }] },
                     complicationRate: { $round: [{ $multiply: [{ $divide: ['$failureCount', '$totalCases'] }, 100] }] },
                     recoveryTimes: 1,
-                    costDistribution: {
-                        low: { $round: [{ $multiply: [{ $divide: ['$lowCost', '$totalCases'] }, 100] }] },
-                        medium: { $round: [{ $multiply: [{ $divide: ['$mediumCost', '$totalCases'] }, 100] }] },
-                        high: { $round: [{ $multiply: [{ $divide: ['$highCost', '$totalCases'] }, 100] }] }
-                    }
+                    costs: 1
                 }
             }
         ]);
 
-        // Free-text recovery times are read here; unreadable ones are left out of the average.
-        let rankedResults = stats.map(({ recoveryTimes, ...rest }) => {
+        // Free-text recovery times and costs are read here; unreadable ones are left out.
+        let rankedResults = stats.map(({ recoveryTimes, costs, ...rest }) => {
             const days = recoveryTimes.map(recoveryDays).filter((d: number | null) => d !== null);
             const avgRecoveryDays = days.length ? Math.round(days.reduce((a: number, b: number) => a + b, 0) / days.length) : null;
-            return { ...rest, avgRecoveryDays };
+            return { ...rest, avgRecoveryDays, cost: costSummary(costs) };
         });
         // Apply priority ranking
         if (filters?.priority) {
@@ -76,6 +72,8 @@ export const compareEntities = async (req: Request, res: Response): Promise<void
                 rankedResults.sort((a, b) => a.complicationRate - b.complicationRate);
             } else if (filters.priority === 'fastestRecovery') {
                 rankedResults.sort((a, b) => (a.avgRecoveryDays ?? Infinity) - (b.avgRecoveryDays ?? Infinity));
+            } else if (filters.priority === 'lowestCost') {
+                rankedResults.sort((a, b) => (a.cost?.median ?? Infinity) - (b.cost?.median ?? Infinity));
             }
         } else {
             // Default sort by success rate
